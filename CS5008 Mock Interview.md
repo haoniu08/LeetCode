@@ -431,3 +431,49 @@ While both algorithms have the same time complexity, they have different space c
 However, Merge Sort has the advantage of being stable (i.e., it maintains the relative order of equal elements), while Heap Sort is not stable. So if stability is a requirement, Merge Sort would be a better choice.
 
 In terms of performance, Merge Sort tends to be faster in practice on many machines, because it has good cache performance and can be easily parallelized. Heap Sort, on the other hand, has poor cache performance but has the advantage of being in-place.
+
+
+# Linked List Manipulations
+
+## 5. LeetCode _147_ Insertion Sort List
+Medium: Straightforward application of insertion sort to a linked list.
+
+https://leetcode.com/problems/insertion-sort-list/
+
+## 6. LeetCode _82_ Remove Duplicates from Sorted List II
+Medium: Requires careful manipulation of linked list pointers. Remove all nodes that have duplicate values, leaving only distinct values from the original list.
+
+https://leetcode.com/problems/remove-duplicates-from-sorted-list-ii/
+
+## 7. LeetCode _148_ Sort List
+Medium: Implementing a merge sort on a linked list; higher complexity due to the requirement for O(n logn) time complexity with constant space.
+
+https://leetcode.com/problems/sort-list/
+
+## 8. LeetCode _109_ Convert Sorted List to Binary Search Tree
+Medium: Involves extra steps and understanding of depth-first search algorithms to convert the list to a balanced BST.
+
+https://leetcode.com/problems/convert-sorted-list-to-binary-search-tree/
+
+# Binary Search Tree Operations
+
+## 9. LeetCode _98_ Validate Binary Search Tree
+Medium: Fundamental BST problem that requires understanding of tree traversal techniques.
+
+https://leetcode.com/problems/validate-binary-search-tree/
+
+## 10. LeetCode _230_ Kth Smallest Element in a BST
+Medium: Requires in-depth knowledge of BST operations and can involve the use of augmentation or additional data structures like stacks.
+
+https://leetcode.com/problems/kth-smallest-element-in-a-bst/
+
+# Merge Operations and External Sorting
+## 11. LeetCode _2181_ Merge Nodes in Between Zeros
+Medium: While conceptually straightforward, requires careful traversal and manipulation of linked list nodes.
+
+https://leetcode.com/problems/merge-nodes-in-between-zeros/
+
+## 12. LeetCode _23_ Merge k Sorted Lists
+Hard: Complexity arises from managing multiple sorted structures; typically solved using a priority queue or divide-and-conquer approach with merging of lists.
+
+https://leetcode.com/problems/merge-k-sorted-lists/

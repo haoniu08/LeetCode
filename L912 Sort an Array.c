@@ -78,7 +78,15 @@ void mergeSort(int *nums, int left, int right) {
 int* sortArray(int* nums, int numsSize, int* returnSize) {
     *returnSize = numsSize;
     mergeSort(nums, 0, numsSize - 1);
-    return nums;   
+    
+    // Allocate memory for the returned array
+    int* result = (int*)malloc(numsSize * sizeof(int));
+    // Copy the sorted elements into the new array
+    for (int i = 0; i < numsSize; i++) {
+        result[i] = nums[i];
+    }
+    
+    return result;    
 }
 
 /**
@@ -90,8 +98,6 @@ int* sortArray(int* nums, int numsSize, int* returnSize) {
 */
 
 // Solution 2: heap sort
-#include <stdlib.h>
-
 void swap(int* a, int* b) {
     int t = *a;
     *a = *b;
@@ -128,5 +134,13 @@ void heapSort(int arr[], int n) {
 int* sortArray(int* nums, int numsSize, int* returnSize){
     *returnSize = numsSize;
     heapSort(nums, numsSize);
-    return nums;
+    
+    // Allocate memory for the returned array
+    int* result = (int*)malloc(numsSize * sizeof(int));
+    // Copy the sorted elements into the new array
+    for (int i = 0; i < numsSize; i++) {
+        result[i] = nums[i];
+    }
+    
+    return result;
 }
