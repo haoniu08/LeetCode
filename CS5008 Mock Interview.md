@@ -337,6 +337,21 @@ void mergeSort(int *nums, int left, int right) {
         merge(nums, left, mid, right);
     }
 }
+
+
+int* sortArray(int* nums, int numsSize, int* returnSize) {
+    *returnSize = numsSize;
+    mergeSort(nums, 0, numsSize - 1);
+    
+    // Allocate memory for the returned array
+    int* result = (int*)malloc(numsSize * sizeof(int));
+    // Copy the sorted elements into the new array
+    for (int i = 0; i < numsSize; i++) {
+        result[i] = nums[i];
+    }
+    
+    return result;    
+}
 ```
 
 **Explanation:**
@@ -398,7 +413,15 @@ void heapSort(int arr[], int n) {
 int* sortArray(int* nums, int numsSize, int* returnSize){
     *returnSize = numsSize;
     heapSort(nums, numsSize);
-    return nums;
+    
+    // Allocate memory for the returned array
+    int* result = (int*)malloc(numsSize * sizeof(int));
+    // Copy the sorted elements into the new array
+    for (int i = 0; i < numsSize; i++) {
+        result[i] = nums[i];
+    }
+    
+    return result;
 }
 ```
 
