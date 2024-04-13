@@ -1,0 +1,433 @@
+# CS 5008 Mock Interview
+
+The 12 problems are categorized into 4 groups based on recommendations from GPT: 
+
+> This categorization helps group problems by the nature of their solution in terms of data structures (like arrays, linked lists, and binary search trees) and algorithms (like sorting, merging, dynamic programming). Each category brings together problems that require similar thinking or strategies, which can be particularly useful for study and review.
+
+# Array Manipulation and Two Pointers
+
+## 1. LeetCode _53_ Maximum Subarray
+Involves using dynamic programming or Kadane's algorithm to find the largest sum contiguous subarray.
+
+https://leetcode.com/problems/maximum-subarray/
+
+### Solution 1: Dynamic Programming
+```
+int maxSubArrayDP(int* nums, int numsSize) {
+    int max = nums[0];
+    int sum = nums[0];
+    for (int i = 1; i < numsSize; i++) {
+        if (sum < 0) {
+            sum = nums[i];
+        } else {
+            sum += nums[i];
+        }
+        if (sum > max) {
+            max = sum;
+        }
+    }
+    return max;
+}
+```
+**Explanation:** The algorithm iterates through the array and keeps track of the maximum sum of subarrays ending at each index. If the sum becomes negative, it resets the sum to the current element. The maximum sum is updated if the current sum is greater than the maximum sum.
+
+
+**Details:**
+
+This C function, maxSubArrayDP, is designed to find the contiguous subarray within an array (containing at least one number) which has the largest sum. This is a common problem in computer science known as the Maximum Subarray Problem. The function uses a dynamic programming approach to solve this problem.
+
+The function takes two parameters: a pointer to an integer array nums and an integer numsSize representing the size of the array.
+
+At the start of the function, two integer variables max and sum are initialized to the first element of the array nums[0]. max is used to keep track of the maximum subarray sum found so far, while sum is used to keep track of the current subarray sum.
+
+The function then enters a for loop that starts from the second element of the array (since the first element is already included in max and sum). For each element, it checks if the current sum is less than 0. If it is, it discards the current sum and starts a new subarray at the current element. This is because a negative sum will only decrease the total sum of any future subarray, so it's better to start a new subarray.
+
+If the sum is not less than 0, it adds the current element to the sum. This is the process of extending the current subarray.
+
+After updating the sum, it checks if the sum is greater than the current max. If it is, it updates max with the value of sum. This is how the function keeps track of the maximum subarray sum.
+
+Finally, after the loop finishes, the function returns max, which is the maximum subarray sum.
+
+**Complexity Analysis:**
+
+This function has a time complexity of O(n), where n is the size of the input array, because it processes each element of the array exactly once. 
+
+The space complexity of the maxSubArrayDP function is O(1), which means it uses a constant amount of space. This is because the function only uses a fixed number of variables and does not use any data structures that grow with the size of the input. The size of the input array does not affect the amount of memory used by the function.
+
+
+### Solution 2: Kadane's Algorithm - Equivalent to DP
+Psuedo code:
+```
+Initialize:
+    max_so_far = 0
+    max_ending_here = 0
+
+Loop for each element in the array
+  (a) max_ending_here = max_ending_here + a[i]
+  (b) if(max_ending_here < 0)
+            max_ending_here = 0
+  (c) if(max_so_far < max_ending_here)
+            max_so_far = max_ending_here
+return max_so_far
+```
+
+Implementation:
+```
+int maxSubArrayKadane(int* nums, int numsSize) {
+    int max = nums[0];
+    int sum = nums[0];
+    for (int i = 1; i < numsSize; i++) {
+        // ternary expression
+        sum = sum > 0 ? sum + nums[i] : nums[i];
+        max = max > sum ? max : sum;
+    }
+    return max;
+}
+```
+
+### Solution 3: Divide and Conquer
+**Psuedo code:**
+
+1. If the array has only one element, return that element.
+2. Find the middle point of the array.
+3. Recursively find the maximum subarray sum in the left half and right half of the array.
+4. Find the maximum subarray sum that crosses the midpoint.
+5. he maximum subarray sum is the maximum of the three values found in steps 3 and 4.
+
+**Complexity Analysis:**
+
+This approach has a time complexity of O(n log n), where n is the size of the input array. This is more than the O(n) time complexity of Kadane's algorithm, so the Divide and Conquer approach is less efficient in this case. However, it's a good example of how the problem can be solved using different algorithmic paradigms.
+
+The space complexity of the divide and conquer approach for the Maximum Subarray Problem is O(log n), where n is the size of the input array. This is because the divide and conquer approach uses a recursive method to solve the problem. In each recursive call, the problem size is halved, and each recursive call is added to the call stack. The maximum depth of the recursion tree is log(n), and hence the space complexity is O(log n) due to the extra space required by the call stack for the recursive calls.
+
+### Solution 4: Brute Force (Time Limit Exceeded)
+```
+int maxSubArrayBruteForce(int* nums, int numsSize) {
+
+    int max = nums[0];
+    for (int i = 0; i < numsSize; i++) {
+        int sum = 0;
+        for (int j = i; j < numsSize; j++) {
+            sum += nums[j];
+            if (sum > max) {
+                max = sum;
+            }
+        }
+    }
+    return max;
+}
+```
+
+**Complexity Analysis:**
+
+The time complexity of this function is O(n^2), where n is the size of the input array. This is because for each element of the array, it potentially considers all other elements of the array as part of a subarray, leading to a quadratic number of operations.
+
+The space complexity of this function is O(1), which means it uses a constant amount of space. This is because the function only uses a fixed number of variables and does not use any data structures that grow with the size of the input. The size of the input array does not affect the amount of memory used by the function.
+
+## 2. LeetCode _11_ Container with the Most Water
+
+Involves using a two-pointer technique to find the maximum area that can be formed between the vertical lines.
+
+https://leetcode.com/problems/container-with-most-water/
+
+### Solution 1: Two Pointer Approach
+```
+int maxArea(int* height, int heightSize) {
+    int max = 0;
+    int left = 0;
+    int right = heightSize - 1;
+    while (left < right) {
+        int area = (right - left) * fmin(height[left], height[right]);
+        max = fmax(max, area);
+        if (height[left] < height[right]) {
+            left++;
+        } else {
+            right--;
+        }
+    }
+}
+```
+**Explanation:**
+
+This C function, maxArea, is a solution to the problem of finding the maximum area of a container that can be formed by the vertical lines represented by the array height. The problem is also known as the "Container With Most Water" problem.
+
+The function takes two parameters: a pointer to an integer array height and an integer heightSize representing the size of the array.
+
+The function uses a two-pointer approach to solve the problem. It initializes two pointers, left and right, to the start and end of the array, respectively, and maxArea to 0.
+
+Then, it enters a loop that continues as long as left is less than right. Inside the loop, it calculates the area of the container formed by the lines at left and right by multiplying the distance between them (right - left) by the height of the shorter line fmin(height[left], height[right]). This is based on the fact that the area of a rectangle is width times height, and in this case, the height is limited by the shorter line.
+
+The function then updates maxArea with the maximum of the current maxArea and the newly calculated area.
+
+Next, it decides which pointer to move. If the line at left is shorter than the line at right, it increments left, otherwise, it decrements right. This is based on the observation that moving the pointer at the shorter line could potentially increase the area, while moving the pointer at the taller line would only decrease the area or keep it the same.
+
+Finally, after the loop finishes, the function returns maxArea, which is the maximum area of a container that can be formed by the lines.
+
+**Complexity Analysis:**
+
+The **time complexity** of this function is O(n), where n is the size of the input array. This is because it potentially visits each element of the array once.
+
+The **space complexity** of this function is O(1), which means it uses a constant amount of space. This is because the function only uses a fixed number of variables and does not use any data structures that grow with the size of the input. The size of the input array does not affect the amount of memory used by the function.
+
+**Two-pointer vs. brute force:**
+
+**How does the two-pointer approach reduces the time complexity from O(n^2) to O(n) by eliminating the pairs that do not need to be considered?**
+
+In the two-pointer approach, we start with the widest possible container, i.e., the one using the first and the last line. Then, we move the pointers inward, always choosing to move the shorter line.
+
+The key insight here is that moving the pointer at the taller line inward would not help. This is because the height of a container is limited by its shorter line. Therefore, moving the pointer at the taller line inward would not increase the height of the container, and it would decrease the width, thus reducing the possible area.
+
+On the other hand, moving the pointer at the shorter line inward could potentially increase the height of the container, and even though it decreases the width, there's a chance that the increase in height would lead to a larger area.
+
+Therefore, by always moving the pointer at the shorter line, we are effectively eliminating the pairs that don't need to be checked, because they would not lead to a larger area. This is how the two-pointer approach ensures that unnecessary pairs are eliminated, reducing the time complexity from O(n^2) in the brute force approach to O(n).
+
+**N.B.**
+
+The run time could be briefly reduced if we write our own fmin and fmax functions, as the standard library functions may have some overhead.
+
+### Solution 2: Brute Force (Time Limit Exceeded)
+```
+int maxArea(int* height, int heightSize) {
+    int max_area = 0;
+    for (int i = 0; i < heightSize; i++) {
+        for (int j = i + 1; j < heightSize; j++) {
+            int area = (j - i) * fmin(height[i], height[j]);
+            max_area = fmax(max_area, area);
+        }
+    }
+    return max_area;
+}
+```
+
+## 3. LeetCode _1338_ Reduce Array Size to Half
+Requires array manipulation and hash mapping to determine the minimum set of numbers that need to be removed to reduce the array size by half.
+
+https://leetcode.com/problems/reduce-array-size-to-the-half/description/
+
+### Solution 1: Frequency Counting and Sorting
+```
+int compare(const void *a, const void *b) {
+    return *(int *)b - *(int *)a;
+}
+
+int minSetSize(int* arr, int arrSize) {
+    int maxVal = 0;
+    for (int i = 0; i < arrSize; i++) {
+        if (arr[i] > maxVal) {
+            maxVal = arr[i];
+        }
+    }
+    
+    // Frequency array
+    int *freq = (int*)calloc(maxVal + 1, sizeof(int));
+    for (int i = 0; i < arrSize; i++) {
+        freq[arr[i]]++;
+    }
+    
+    // Create an array to sort frequencies
+    int *freqSorted = (int*)malloc(arrSize * sizeof(int));
+    int count = 0;
+    for (int i = 0; i <= maxVal; i++) {
+        if (freq[i] > 0) {
+            freqSorted[count++] = freq[i];
+        }
+    }
+    
+    // Sort frequencies in descending order
+    qsort(freqSorted, count, sizeof(int), compare);
+    
+    int sum = 0, required = arrSize / 2, numElements = 0;
+    for (int i = 0; i < count; i++) {
+        sum += freqSorted[i];
+        numElements++;
+        if (sum >= required) break;
+    }
+    
+    free(freq);
+    free(freqSorted);
+    
+    return numElements;
+}
+```
+
+**Explanation:**
+
+This C code is a solution to the problem "Reduce Array Size to The Half" (LeetCode 1338). The goal of the problem is to find the minimum number of elements that need to be removed from an array such that at least half of the integers in the array are removed.
+
+The function minSetSize takes an array and its size as input. It returns the minimum number of unique elements that need to be removed to achieve the goal.
+
+The function compare is a comparator function used by the qsort function to sort an array in descending order. It takes two generic pointers as arguments, casts them to integer pointers, and subtracts the value pointed to by a from the value pointed to by b.
+
+In minSetSize, the first loop finds the maximum value in the array. This is used to create a frequency array freq of size maxVal + 1, where freq[i] is the number of occurrences of i in the array.
+
+The second loop populates the frequency array by incrementing freq[arr[i]] for each i from 0 to arrSize - 1.
+
+A second array freqSorted is then created to store the frequencies in descending order. The third loop populates freqSorted with the frequencies from freq that are greater than zero.
+
+The qsort function is then used to sort freqSorted in descending order using the compare function.
+
+The fourth loop calculates the sum of the frequencies in freqSorted and increments a counter numElements. This loop continues until the sum is greater than or equal to half the size of the array, at which point the loop breaks.
+
+Finally, the function frees the memory allocated for freq and freqSorted, and returns numElements, which is the minimum number of unique elements that need to be removed from the array.
+
+**Complexity Analysis:**
+
+**Time Complexity:**
+
+The time complexity of the solution is O(n log n) mainly due to the sorting step. Here's why:
+
+1. Counting the frequency of each number in the array takes O(n) time, where n is the size of the array. This is because we're doing a constant amount of work for each element in the array.
+
+2. Sorting the frequency array takes O(m log m) time, where m is the number of unique elements in the array. In the worst case, all elements are unique, so m = n. The time complexity of sorting is typically O(n log n), where n is the number of elements being sorted.
+
+3. The final step of iterating over the sorted frequencies and adding them up until the sum is at least half the size of the array takes O(m) time, which is O(n) in the worst case.
+
+So, the overall time complexity is O(n) + O(n log n) + O(n), which simplifies to O(n log n) because O(n log n) is the dominant term.
+
+**Space Complexity:**
+
+The space complexity of the solution is O(n) because of the additional arrays we're using to store the frequencies:
+
+1. The frequency array has a size equal to the maximum value in the input array. In the worst case, this could be as large as n.
+
+2. The sorted frequency array has a size equal to the number of unique elements in the input array. In the worst case, all elements are unique, so this array also has a size of n.
+
+So, the overall space complexity is O(n) + O(n), which simplifies to O(n).
+
+
+## 4. LeetCode _912_ Sort an Array 
+Involves implementing a sorting algorithm that meets certain time and space complexity requirements. 
+
+https://leetcode.com/problems/sort-an-array/
+
+### Solution 1: Merge Sort
+```
+void merge(int *nums, int left, int mid, int right) {
+    int n1 = mid - left + 1;
+    int n2 = right - mid;
+    int L[n1], R[n2];
+
+    for (int i = 0; i < n1; i++)
+        L[i] = nums[left + i];
+    for (int j = 0; j < n2; j++)
+        R[j] = nums[mid + 1 + j];
+
+    int i = 0, j = 0, k = left;
+    while (i < n1 && j < n2) {
+        if (L[i] <= R[j]) {
+            nums[k++] = L[i++];
+        } else {
+            nums[k++] = R[j++];
+        }
+    }
+
+    while (i < n1) {
+        nums[k++] = L[i++];
+    }
+    while (j < n2) {
+        nums[k++] = R[j++];
+    }
+}
+
+void mergeSort(int *nums, int left, int right) {
+    if (left < right) {
+        int mid = left + (right - left) / 2;
+        mergeSort(nums, left, mid);
+        mergeSort(nums, mid + 1, right);
+        merge(nums, left, mid, right);
+    }
+}
+```
+
+**Explanation:**
+
+The provided code is an implementation of the Merge Sort algorithm in C. Merge Sort is a divide-and-conquer algorithm that works by recursively dividing the array into two halves, sorting them, and then merging them back together in sorted order.
+
+The merge function takes a pointer to the array (nums), and three indices (left, mid, right) that represent a subarray of nums. The subarray is divided into two halves: L (from left to mid) and R (from mid+1 to right). These halves are copied into temporary arrays L and R. The function then merges these two halves back into nums in sorted order. The merging is done by repeatedly taking the smaller of the first elements of L and R and moving it to nums.
+
+The mergeSort function is the main function that implements the Merge Sort algorithm. It takes a pointer to the array (nums), and two indices (left, right) that represent a subarray of nums. If left is less than right, it calculates the middle index mid, recursively sorts the two halves (nums[left..mid] and nums[mid+1..right]), and then merges them back together.
+
+The sortArray function is a helper function that sets up the initial call to mergeSort. It takes a pointer to the array (nums), the size of the array (numsSize), and a pointer to an integer (returnSize). It sets *returnSize to numsSize, sorts nums by calling mergeSort(nums, 0, numsSize - 1), and then returns nums. This function is useful when you want to sort an array but you don't care about the indices of the sorted subarray, you just want the whole array sorted.
+
+**Complexity Analysis:**
+
+**Time Complexity**
+
+The time complexity of Merge Sort is O(n log n) in all cases (best, average, and worst) as the array is always divided into two halves and these halves are recursively sorted and merged.
+
+**Space Complexity**
+
+The space complexity of Merge Sort is O(n) because an extra space of this size is needed for the temporary array used for merging.
+
+
+### Solution 2: Heap Sort
+```
+void swap(int* a, int* b) {
+    int t = *a;
+    *a = *b;
+    *b = t;
+}
+
+void heapify(int arr[], int n, int i) {
+    int largest = i;
+    int left = 2 * i + 1;
+    int right = 2 * i + 2;
+
+    if (left < n && arr[left] > arr[largest])
+        largest = left;
+
+    if (right < n && arr[right] > arr[largest])
+        largest = right;
+
+    if (largest != i) {
+        swap(&arr[i], &arr[largest]);
+        heapify(arr, n, largest);
+    }
+}
+
+void heapSort(int arr[], int n) {
+    for (int i = n / 2 - 1; i >= 0; i--)
+        heapify(arr, n, i);
+
+    for (int i = n - 1; i >= 0; i--) {
+        swap(&arr[0], &arr[i]);
+        heapify(arr, i, 0);
+    }
+}
+
+int* sortArray(int* nums, int numsSize, int* returnSize){
+    *returnSize = numsSize;
+    heapSort(nums, numsSize);
+    return nums;
+}
+```
+
+**Explanation:**
+
+The provided code is an implementation of the Heap Sort algorithm in C. Heap Sort is an efficient comparison-based sorting algorithm that works by transforming the array into a binary heap structure, and then repeatedly removing the maximum element from the heap and placing it at the end of the sorted part of the array.
+
+The swap function is a helper function that swaps the values of two integers. It takes pointers to the integers to be swapped, saves the value of the first integer in a temporary variable t, and then overwrites the first integer with the value of the second and the second integer with the value saved in t.
+
+The heapify function is a key part of the Heap Sort algorithm. It takes an array arr, its size n, and an index i, and rearranges the elements of arr to ensure that the subtree rooted at i is a max heap, i.e., the value at i is greater than or equal to the values at its children, and the subtrees rooted at the children are max heaps. If the value at i is less than the value at one of its children, it swaps these values and recursively heapifies the child's subtree.
+
+The heapSort function implements the Heap Sort algorithm. It first transforms arr into a max heap by calling heapify for each node of the binary tree represented by arr from bottom to top. Then, it repeatedly swaps the first element of arr (the maximum element in the heap) with the last element of the unsorted part of arr, decreases the size of the unsorted part by one, and sifts down the new first element to its proper position in the heap.
+
+The sortArray function is a helper function that sets up the initial call to heapSort. It takes a pointer to the array (nums), the size of the array (numsSize), and a pointer to an integer (returnSize). It sets *returnSize to numsSize, sorts nums by calling heapSort(nums, numsSize), and then returns nums. This function is useful when you want to sort an array but you don't care about the indices of the sorted subarray, you just want the whole array sorted.
+
+**Complexity Analysis:**
+
+**Time Complexity**
+
+The time complexity of Heap Sort is O(n log n) in all cases (best, average, and worst) as the array is first transformed into a heap (which takes O(n) time), and then n-1 elements are extracted from the heap (which takes O(log n) time per extraction).
+
+**Space Complexity** 
+
+The space complexity of Heap Sort is O(1) because it is an in-place sorting algorithm and does not require any extra space for sorting.
+
+### Comparison of Merge Sort and Heap Sort
+
+While both algorithms have the same time complexity, they have different space complexities. Merge Sort requires O(n) extra space, while Heap Sort is an in-place sorting algorithm and requires O(1) extra space. Therefore, if memory space is a concern, Heap Sort could be a better choice.
+
+However, Merge Sort has the advantage of being stable (i.e., it maintains the relative order of equal elements), while Heap Sort is not stable. So if stability is a requirement, Merge Sort would be a better choice.
+
+In terms of performance, Merge Sort tends to be faster in practice on many machines, because it has good cache performance and can be easily parallelized. Heap Sort, on the other hand, has poor cache performance but has the advantage of being in-place.
