@@ -13,6 +13,15 @@
     3. [LeetCode _148_ Sort List](#7-leetcode-148-sort-list)
     4. [LeetCode _109_ Convert Sorted List to Binary Search Tree](#8-leetcode-109-convert-sorted-list-to-binary-search-tree)
 
+3. [Binary Search Tree Operations](#binary-search-tree-operations)
+    1. [LeetCode _98_ Validate Binary Search Tree](#9-leetcode-98-validate-binary-search-tree)
+    2. [LeetCode _230_ Kth Smallest Element in a BST](#10-leetcode-230-kth-smallest-element-in-a-bst)
+
+4. [Merge Operations and External Sorting](#merge-operations-and-external-sorting)
+    1. [LeetCode _2181_ Merge Nodes in Between Zeros](#11-leetcode-2181-merge-nodes-in-between-zeros)
+    2. [LeetCode _23_ Merge k Sorted Lists](#12-leetcode-23-merge-k-sorted-lists)
+
+
 
 The 12 problems are categorized into 4 groups based on recommendations from GPT: 
 
@@ -880,16 +889,408 @@ Medium: Fundamental BST problem that requires understanding of tree traversal te
 
 https://leetcode.com/problems/validate-binary-search-tree/
 
+### Solution 1: Recursive Range Check
+```
+bool isValidBSTHelper(struct TreeNode* root, long min, long max) {
+    if (root == NULL) {
+        return true;
+    }
+
+    if (root->val <= min || root->val >= max) {
+        return false;
+    }
+
+    return isValidBSTHelper(root->left, min, root->val) && isValidBSTHelper(root->right, root->val, max);
+}
+
+bool isValidBST(struct TreeNode* root) {
+    return isValidBSTHelper(root, LONG_MIN, LONG_MAX);
+}
+```
+
+**Explanation:**
+
+The selected code is a C implementation of a function to validate if a given binary tree is a Binary Search Tree (BST). It uses a helper function `isValidBSTHelper` to perform the validation.
+
+The `isValidBSTHelper` function takes three parameters: a pointer to the root of the tree (or subtree), and two long integers `min` and `max` that represent the valid range of values for the root node.
+
+The function first checks if the root is `NULL`. If it is, it means we've reached a leaf node, and we return `true` because a leaf node (**or an empty tree**) is a valid BST.
+
+Next, it checks if the value of the root node is less than or equal to `min` or greater than or equal to `max`. If either of these conditions is `true`, it means the tree does not satisfy the BST property, so the function returns `false`.
+
+If neither of the above conditions is `true`, the function recursively checks the left and right subtrees. For the left subtree, the function is called with `min` and `root->val` as the valid range of values. This is because all values in the left subtree must be less than the root's value. For the right subtree, the function is called with `root->val` and `max` as the valid range of values, because all values in the right subtree must be greater than the root's value. If both subtrees are valid BSTs, the function returns `true`. Otherwise, it returns `false`.
+
+The `isValidBST` function is the main function that checks if a tree is a BST. It calls `isValidBSTHelper` with the root of the tree and the minimum and maximum values that a long can hold. This is done because **the value of the root of the BST can be any valid integer**, and using `LONG_MIN` and `LONG_MAX` ensures that any integer value will be valid for the root.
+
+**Complexity Analysis:**
+
+**Time Complexity:**
+
+The time complexity of the isValidBST function is O(n), where n is the number of nodes in the tree. This is because the function visits each node in the tree exactly once.
+
+**Space Complexity:**
+
+The space complexity of the function is O(h), where h is the height of the tree. This is due to the recursive nature of the function, which results in a call stack depth equal to the height of the tree in the worst case. In a balanced binary search tree, the height is log(n), so the space complexity would be O(log(n)). However, in the worst case scenario of a skewed tree, the height could be n, leading to a space complexity of O(n).
+
+### Solution 2: In-order Traversal
+```
+bool inOrderTraversal(struct TreeNode* node, struct TreeNode** lastNode) {
+    if (node == NULL) return true;
+    
+    // Traverse left subtree
+    if (!inOrderTraversal(node->left, lastNode)) return false;
+    
+    // Check current node value with the last visited node value
+    if (*lastNode != NULL && (*lastNode)->val >= node->val) return false;
+    
+    // Update last visited node
+    *lastNode = node;
+
+    // Traverse right subtree
+    return inOrderTraversal(node->right, lastNode);
+}
+
+bool isValidBST(struct TreeNode* root) {
+    struct TreeNode* lastNode = NULL;
+    return inOrderTraversal(root, &lastNode);
+}
+```
+
+**Explanation:**
+
+The provided code is written in C and is used to validate if a given binary tree is a Binary Search Tree (BST). It does this by performing an in-order traversal of the tree and checking if the nodes are visited in ascending order, which is a property of BSTs.
+
+The inOrderTraversal function takes two parameters: a pointer to the current node (node), and a double pointer to the last visited node (lastNode).
+
+If the current node is NULL, the function returns true, as an empty tree is a valid BST.
+
+Next, the function performs an in-order traversal of the left subtree. If the left subtree is not a valid BST (i.e., inOrderTraversal(node->left, lastNode) returns false), the function immediately returns false.
+
+After visiting the left subtree, the function checks the value of the current node. If the last visited node is not NULL and its value is greater than or equal to the current node's value, the function returns false. This is because in a valid BST, the value of each node must be greater than the values of all nodes in its left subtree.
+
+The function then updates the last visited node to the current node.
+
+Finally, the function performs an in-order traversal of the right subtree. If the right subtree is not a valid BST, the function returns false. Otherwise, it returns true.
+
+The isValidBST function is the main function that checks if a tree is a BST. It initializes the last visited node to NULL and calls inOrderTraversal with the root of the tree. If inOrderTraversal returns true, isValidBST also returns true, indicating that the tree is a valid BST. Otherwise, it returns false.
+
+**Complexity Analysis:**
+
+**Time Complexity:**
+
+The time complexity of this implementation is O(n), where n is the number of nodes in the tree. This is because the function visits each node in the tree exactly once during the in-order traversal.
+
+**Space Complexity:**
+
+The space complexity of the function is O(h), where h is the height of the tree. This is due to the recursive nature of the function, which results in a call stack depth equal to the height of the tree in the worst case. In a balanced binary search tree, the height is log(n), so the space complexity would be O(log(n)). However, in the worst case scenario of a skewed tree, the height could be n, leading to a space complexity of O(n).
+
+### Edge Cases
+1. Empty Tree:
+    
+    The function should return `true` for an empty tree, as an empty tree is considered a valid BST.
+
+2. Single Node Tree: 
+    
+    A tree with a single node is also a valid BST. Your function should return true for this case.
+
+3. All Nodes Have Same Value: 
+
+    According to the problem statement, a valid BST requires that all nodes on the right of a node must have values strictly greater than the node's value, and all nodes on the left must have values strictly less than the node's value. Therefore, a tree where all nodes have the same value is not a valid BST. Your function should return false for this case.
+
+4. Tree with Integer Boundary Values: 
+
+    Your function should be able to handle trees where nodes have values at the boundaries of the integer range, i.e., INT_MIN and INT_MAX.
+
+5. Skewed Tree: 
+
+    A skewed tree (all the nodes are on one side of the root) is a valid BST if all the nodes follow the BST property. This case is also important to consider for analyzing the time and space complexity of your solution.
+
+6. Tree with Non-Continuous Values: 
+
+    A tree where the values of the nodes are not continuous, i.e., there are gaps between the values, is a valid BST if it follows the BST property. For example, a tree with nodes 1, 3, and 5 is a valid BST, but it might cause problems for some incorrect implementations.
+
 ## 10. LeetCode _230_ Kth Smallest Element in a BST
 Medium: Requires in-depth knowledge of BST operations and can involve the use of augmentation or additional data structures like stacks.
 
 https://leetcode.com/problems/kth-smallest-element-in-a-bst/
+
+### Solution 1: In-order Traversal
+```
+void inorder(struct TreeNode* root, int k, int* counter, int* result) {
+    if (root == NULL) {
+        return;
+    }
+    inorder(root->left, k, counter, result);
+
+    (*counter)++;
+    if (*counter == k) {
+        *result = root->val;
+        return;
+    }
+
+    inorder(root->right, k, counter, result);
+}
+
+int kthSmallest(struct TreeNode* root, int k) {
+    int counter = 0;
+    int result = 0;
+    inorder(root, k, &counter, &result);
+    return result;
+}
+```
+
+**Explanation:**
+
+The code is written in C and is used to find the kth smallest element in a Binary Search Tree (BST). It does this by performing an in-order traversal of the tree, which visits the nodes in ascending order, and stops when it reaches the kth node.
+
+The inorder function is a helper function that performs the in-order traversal. It takes four parameters: a pointer to the current node (root), the value of k, and pointers to two integers (counter and result).
+
+If the current node is NULL, the function returns, as there are no nodes to visit.
+
+The function first traverses the left subtree by calling inorder(root->left, k, counter, result). This is because in an in-order traversal, the left subtree is visited first.
+
+Next, the function increments the counter. The counter keeps track of how many nodes have been visited so far.
+
+If the counter is equal to k, the function updates result with the value of the current node and returns. This is because the current node is the kth node in the in-order traversal, and thus the kth smallest element in the BST.
+
+If the counter is not equal to k, the function traverses the right subtree by calling inorder(root->right, k, counter, result).
+
+The kthSmallest function is the main function that finds the kth smallest element in the BST. It initializes counter and result to 0, and calls inorder with the root of the tree. After inorder returns, result contains the kth smallest element, which is then returned by kthSmallest.
+
+**Complexity Analysis:**
+
+**Time Complexity:**
+
+The time complexity of this implementation is O(n), where n is the number of nodes in the tree. This is because in the worst-case scenario, the function may need to visit all the nodes in the tree (when k equals the total number of nodes).
+
+**Space Complexity:**
+
+The space complexity of this implementation is O(h), where h is the height of the tree. This is due to the recursive nature of the function, which results in a call stack depth equal to the height of the tree in the worst case. In a balanced binary search tree, the height is log(n), so the space complexity would be O(log(n)). However, in the worst case scenario of a skewed tree, the height could be n, leading to a space complexity of O(n).
+
+### Solution 2: Iterative In-order Traversal
+```
+int kthSmallest(struct TreeNode* root, int k) {
+    struct TreeNode* stack[1000];  // Assume the tree has at most 1000 nodes
+    int top = -1;
+
+    while (true) {
+        while (root != NULL) {
+            stack[++top] = root;
+            root = root->left;
+        }
+        root = stack[top--];
+        if (--k == 0) {
+            return root->val;
+        }
+        root = root->right;
+    }
+}
+```
+
+**Explanation:**
+
+The provided code is a C implementation of a function to find the kth smallest element in a Binary Search Tree (BST). It does this by performing an iterative in-order traversal of the tree, which visits the nodes in ascending order, and stops when it reaches the kth node.
+
+The kthSmallest function takes two parameters: a pointer to the root of the tree (root), and the value of k.
+
+The function uses a stack to keep track of the nodes to visit. The stack is an array of pointers to TreeNode structures, and top is an index that points to the top of the stack. The stack is initialized to be able to hold up to 1000 nodes, and top is initialized to -1, indicating that the stack is empty.
+
+The outer while (true) loop continues until the function returns. Inside this loop, the function first pushes all the nodes from the root to the leftmost node onto the stack. This is done by the inner while (root != NULL) loop, which pushes the current node onto the stack and then moves to the left child.
+
+After all the nodes from the root to the leftmost node have been pushed onto the stack, the function pops a node from the stack, decreases k by 1, and checks if k is 0. If k is 0, the function returns the value of the current node, because the current node is the kth smallest element in the BST.
+
+If k is not 0, the function moves to the right child of the current node. The next iteration of the outer loop will then push all the nodes from the right child to its leftmost descendant onto the stack.
+
+This process continues until the kth smallest element is found and returned. If the tree has less than k nodes, the function will eventually try to pop a node from an empty stack, which is not handled in the code. In a complete implementation, you would need to add error checking code to handle this case.
+
+**Complexity Analysis:**
+
+**Time Complexity:**
+
+The time complexity of this solution is O(h + k), where h is the height of the tree and k is the input to the function. Here's why:
+
+1. The first while loop inside the main loop is responsible for traversing to the leftmost node of the current subtree. This operation takes O(h) time in the worst case, where h is the height of the tree. This is because in a binary search tree, the leftmost node is the smallest and is reached by traversing h levels down the tree.
+
+2. After reaching the leftmost node, the algorithm pops elements from the stack and checks if the current element is the kth smallest element. In the worst case, this operation can take O(k) time as it might have to pop k elements from the stack.
+So, the total time complexity is O(h + k).
+
+**Space Complexity:**
+
+The space complexity of this solution is O(h), where h is the height of the tree. This is because in the worst-case scenario, the stack will contain all the nodes along the path from the root to the leftmost node, which is the height of the tree. Even when the algorithm pops elements from the stack, it might have to push the right children of the popped nodes onto the stack. However, because we're dealing with a binary search tree, the right child would not have a left child, so the height of the stack (which represents the depth of recursion or the height of the tree) would not increase. Therefore, the space complexity remains O(h).
+
+### Edge Cases
+1. Empty Tree: 
+
+    If the tree is empty (i.e., the root is NULL), the function should handle this case gracefully. In the provided code, if the tree is empty, the function will eventually try to pop a node from an empty stack, which is not handled in the code. In a complete implementation, you would need to add error checking code to handle this case.
+
+2. k is larger than the number of nodes in the tree: 
+
+    If k is larger than the number of nodes in the tree, the function should return an appropriate value or error message. In the provided code, if k is larger than the number of nodes, the function will eventually try to pop a node from an empty stack, which is not handled in the code.
+
+3. k is less than 1: 
+    
+    If k is less than 1, the function should return an appropriate value or error message, as it doesn't make sense to find the 0th or negative kth smallest element.
+
+4. Tree with duplicate values: 
+    
+    If the tree contains duplicate values, the function should still work correctly. The in-order traversal of a BST visits the nodes in non-decreasing order, so the kth smallest element is the kth element in the in-order traversal, even if there are duplicate values.
+
+5. Tree with only one node: 
+
+    If the tree has only one node, the function should still return the correct result. If k is 1, the function should return the value of the root. If k is not 1, the function should return an appropriate value or error message.
+
+countNodes function is needed to avoid edge case where k is larger than the number of nodes in the tree.
+
+```
+int countNodes(struct TreeNode* root) {
+    if (root == NULL) {
+        return 0;
+    }
+    return 1 + countNodes(root->left) + countNodes(root->right);
+}
+```
+
+### Follow-up Questions
+1. What is the time complexity of the in-order traversal solution for finding the kth smallest element in a BST?
+
+    The time complexity of the in-order traversal solution for finding the kth smallest element in a Binary Search Tree (BST) is O(h + k), where h is the height of the tree and k is the position of the kth smallest element.
+
+2. If the BST is modified often (i.e., we can do insert and delete operations) and you need to find the kth smallest frequently, how would you optimize?
+
+    If the BST is modified often and we need to find the kth smallest element frequently, we can optimize the operations by augmenting the tree with an additional field in each node: the size of the subtree rooted at that node. This size field will store the number of nodes in the subtree rooted at the node, including the node itself.
+
+    ```
+    struct TreeNode {
+    int val;
+    int size;  // The size of the subtree rooted at this node
+    struct TreeNode* left;
+    struct TreeNode* right;
+    };
+    ```
+    When we insert or delete a node, we update the size fields of the affected nodes. This takes O(h) time, where h is the height of the tree.
+
 
 # Merge Operations and External Sorting
 ## 11. LeetCode _2181_ Merge Nodes in Between Zeros
 Medium: While conceptually straightforward, requires careful traversal and manipulation of linked list nodes.
 
 https://leetcode.com/problems/merge-nodes-in-between-zeros/
+
+
+### Solution 1: Two Pointers
+```
+struct ListNode* mergeNodes(struct ListNode* head) {
+    if (head == NULL) return NULL;
+
+    struct ListNode temp;
+    struct ListNode* tail = &temp;
+    tail->next = NULL;
+    
+    struct ListNode* start = head->next;
+    struct ListNode* end = start;
+    int sum = 0;
+    while (end != NULL) {
+        if (end->val != 0) {
+            sum += end->val;
+        } else if (sum > 0) {
+            struct ListNode* newNode = (struct ListNode*)malloc(sizeof(struct ListNode));
+            newNode->val = sum;
+            newNode->next = NULL;
+            tail->next = newNode;
+            tail = newNode;
+            sum = 0;
+        }
+        end = end->next;
+    }
+
+    return temp.next;
+}
+```
+
+**Explanation:**
+
+The function mergeNodes takes a linked list as input and returns a new linked list where sequences of non-zero nodes in the input list are merged into single nodes in the output list. The value of each merged node is the sum of the values of the original nodes.
+
+The function starts by checking if the input list is empty. If it is, the function returns NULL.
+
+Next, the function creates a temporary node temp and a pointer tail that points to temp. This temporary node is used to avoid special case handling for the head of the result list. The tail pointer is used to add new nodes to the end of the list.
+
+The function then creates two pointers, start and end, that both point to the second node in the input list (the first node after the initial zero). The start pointer is used to keep track of the start of the current sequence of non-zero nodes, and the end pointer is used to iterate through the list.
+
+The function also initializes a variable sum to 0. This variable is used to accumulate the values of the nodes in the current sequence of non-zero nodes.
+
+The function then enters a while loop that continues until end is NULL, i.e., until the end of the list is reached. Inside the loop, if the value of the current node is not zero, it is added to sum. If the value of the current node is zero and sum is greater than zero, a new node is created with sum as its value, and this new node is added to the end of the list. The tail pointer is then moved to the new node, and sum is reset to 0 for the next sequence of non-zero nodes.
+
+Finally, after the loop, the function returns the head of the newly formed list, which is the node after temp.
+
+**Complexity Analysis:**
+
+**Time Complexity:**
+
+The time complexity of this function is O(n), where n is the number of nodes in the input list. This is because the function processes each node exactly once in the while loop.
+
+**Space Complexity:**
+
+The space complexity of this function is indeed O(1), which means it uses constant space.The function only uses a fixed amount of space to store the temporary node, the tail node pointer, the start and end node pointers, and the sum, regardless of the size of the input list. The new nodes that are created in the function are part of the output, so they do not contribute to the space complexity.
+
+### Solution 2
+```
+// Solution 2
+struct ListNode* mergeNodes(struct ListNode* head) {
+
+    if (head == NULL) {
+        return NULL;
+    }
+
+    struct ListNode temp;
+    struct ListNode* current = &temp;
+    int sum = 0;
+
+    while (head != NULL) {
+        if (head->val != 0) {
+            sum += head->val;
+        } else {
+            if (sum != 0) {
+                struct ListNode* newNode = (struct ListNode*)malloc(sizeof(struct ListNode));
+                newNode->val = sum;
+                newNode->next = NULL;
+                current->next = newNode;
+                current = newNode;
+                sum = 0;
+            }
+        }
+        head = head->next;
+    }
+
+    return temp.next;    
+}
+```
+**Explanation:**
+
+The provided C code is a function named mergeNodes that takes a linked list and merges all nodes between two zero nodes (or a zero node and the end of the list) into a single node. The value of the new node is the sum of all the values of the nodes that were merged. If the list starts with non-zero nodes, those nodes are also merged and added to the beginning of the new list.
+
+The function takes as input a pointer to the head of the linked list. If the head is NULL, meaning the list is empty, the function returns NULL.
+
+A temporary node temp is created to serve as the dummy head of the new list. A pointer current is initialized to point to temp. This pointer will always point to the last node in the new list. An integer sum is initialized to 0 to keep track of the sum of the values of the nodes to be merged.
+
+The function then enters a loop that continues until it has visited all nodes in the input list. Inside the loop, if the value of the current node is not zero, it adds the value to sum. If the value is zero, it checks if sum is not zero. If sum is not zero, it creates a new node, sets its value to sum, sets its next pointer to NULL, adds it to the end of the new list, and updates current to point to the new node. It then resets sum to zero.
+
+After visiting a node, the function moves to the next node in the input list. When all nodes have been visited, the function returns the first node in the new list, which is the node following temp.
+
+This function does not handle the case where the input list ends with one or more non-zero nodes. In a complete implementation, you would need to add code to handle this case after the loop.
+
+
+**Complexity Analysis:**
+
+**Time Complexity:**
+
+The time complexity of this function is O(n), where n is the number of nodes in the input list. This is because the function processes each node exactly once in the while loop.
+
+**Space Complexity:**
+
+The space complexity of this function is O(m), where m is the number of groups of non-zero nodes in the input list. In the worst case, where there are no zero nodes, m would be equal to 1, and the space complexity would be O(1). In the best case, where every node is a zero node, m would be 0, and the space complexity would also be O(1). In the average case, m would be less than n, so the space complexity would be less than O(n).
+
+The space complexity is due to the new list that the function creates. Each group of non-zero nodes in the input list results in one node in the new list. The function uses a constant amount of space to store the temporary node, the current node pointer, and the sum, so these do not contribute to the space complexity.
 
 ## 12. LeetCode _23_ Merge k Sorted Lists
 Hard: Complexity arises from managing multiple sorted structures; typically solved using a priority queue or divide-and-conquer approach with merging of lists.
