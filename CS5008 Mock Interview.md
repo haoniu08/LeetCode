@@ -1292,7 +1292,227 @@ The space complexity of this function is O(m), where m is the number of groups o
 
 The space complexity is due to the new list that the function creates. Each group of non-zero nodes in the input list results in one node in the new list. The function uses a constant amount of space to store the temporary node, the current node pointer, and the sum, so these do not contribute to the space complexity.
 
+
+### Edge Cases
+
+1. Empty List:
+    - Input: []
+    - Expected Output: []
+    - Explanation: No nodes to process; should return an empty list.
+
+2. Single Zero:
+    - Input: [0]
+    - Expected Output: []
+    - Explanation: Only a single zero with no numbers in between, so no sums to report.
+
+3. Two Zeros, No Intervening Nodes:
+    - Input: [0, 0]
+    - Expected Output: [0]
+    - Explanation: No numbers between zeros means the sum is 0, but no node for the sum should be created.
+
+4. Multiple Zeros, No Intervening Nodes:
+    - Input: [0, 0, 0]
+    - Expected Output: [0, 0]
+    - Explanation: Each pair of zeros results in a new node, even if the sum is zero.
+
+5. Numbers Only Between First and Last Zero:
+    -   Input: [0, 1, 3, 5, 0]
+    - Expected Output: [9]
+    - Explanation: All values between the first and last zeros should be summed up.
+
+6. Numbers and Zeros Interspersed:
+    - Input: [0, 1, 0, 3, 5, 0, 4, 0, 0, 2, 0]
+    - Expected Output: [1, 8, 4, 0, 2]
+    - Explanation: This tests that the function correctly resets the sum after each zero and handles consecutive zeros correctly.
+
+7. All Nodes Are Non-Zero Between Zeros:
+    - Input: [0, 1, 2, 3, 0]
+    - Expected Output: [6]
+    - Explanation: All non-zero nodes between the start and end zeros should be summed.
+
+8. Ending Without a Zero:
+    - Input: [0, 1, 2, 3]
+    - Expected Output: []
+    - Explanation: If the list does not end with a zero, it might signify incomplete data. Handling depends on the problem's specifications, but typically you would expect it to end with zero.
+
+7. Zeros at the End:
+    - Input: [0, 1, 2, 0, 0, 0]
+    - Expected Output: [3, 0, 0]
+    - Explanation: The sequence should handle multiple ending zeros correctly, each leading to a zero value node
+
 ## 12. LeetCode _23_ Merge k Sorted Lists
 Hard: Complexity arises from managing multiple sorted structures; typically solved using a priority queue or divide-and-conquer approach with merging of lists.
 
 https://leetcode.com/problems/merge-k-sorted-lists/
+
+### Solution 1: Sequential merge - brute force
+```
+struct ListNode* mergeTwoLists(struct ListNode* l1, struct ListNode* l2) {
+    struct ListNode temp;
+    struct ListNode* current = &temp;
+
+    while (l1 != NULL && l2 != NULL) {
+        if (l1->val < l2->val) {
+            current->next = l1;
+            l1 = l1->next;
+        } else {
+            current->next = l2;
+            l2 = l2->next;
+        }
+        current = current->next;
+    }
+
+    if (l1 != NULL) {
+        current->next = l1;
+    } else {
+        current->next = l2;
+    }
+
+    return temp.next;
+}
+
+struct ListNode* mergeKLists(struct ListNode** lists, int listsSize) {
+    if (listsSize == 0) {
+        return NULL;
+    }
+
+    struct ListNode* result = lists[0];
+    for (int i = 1; i < listsSize; i++) {
+        result = mergeTwoLists(result, lists[i]);
+    }
+
+    return result;
+}
+```
+
+**Explanation:**
+
+The provided code is a solution for merging k sorted linked lists into one sorted linked list. It consists of two functions: mergeTwoLists and mergeKLists.
+
+The mergeTwoLists function takes two sorted linked lists (l1 and l2) as input and merges them into one sorted linked list. It starts by creating a temporary node temp and a pointer current that points to temp. The current pointer is used to keep track of the last node in the merged list.
+
+The function then enters a while loop that continues until either l1 or l2 is NULL. Inside the loop, the function compares the values of the current nodes of l1 and l2. If the value of l1's current node is less than the value of l2's current node, the function adds l1's current node to the merged list and moves l1 to its next node. Otherwise, the function adds l2's current node to the merged list and moves l2 to its next node. After adding a node to the merged list, the function moves current to the newly added node.
+
+After the loop, the function checks if l1 or l2 still has nodes left. If l1 is not NULL, the function adds the remaining nodes of l1 to the merged list. If l2 is not NULL, the function adds the remaining nodes of l2 to the merged list.
+
+Finally, the function returns the node after temp, which is the head of the merged list.
+
+The mergeKLists function takes an array of sorted linked lists (lists) and the size of the array (listsSize) as input and merges all the lists into one sorted list. If listsSize is 0, the function returns NULL. Otherwise, the function initializes result to the first list in lists and then enters a for loop that starts from the second list in lists. Inside the loop, the function merges result and the current list in lists using mergeTwoLists and assigns the merged list back to result.
+
+After the loop, the function returns result, which is the head of the merged list of all the lists in lists.
+
+**Complexity Analysis:**
+
+**Time Complexity:**
+
+The time complexity of this implementation is O(kN), where k is the number of linked lists and N is the total number of nodes across all lists. This is because in the worst-case scenario, we are comparing the smallest node from each list with the smallest node from all other lists, which results in kN comparisons.
+
+**Space Complexity:**
+
+The space complexity is O(1), as we are not using any additional space that scales with the input size. We are only using a constant amount of space to store the temporary node and pointers in the mergeTwoLists function. The new nodes created in the merged list do not count towards the space complexity as they are part of the desired output.
+
+
+### Solution 2: Priority Queue
+```
+struct HeapNode {
+    int val;
+    struct ListNode *node;
+};
+
+void swap(struct HeapNode **x, struct HeapNode **y) {
+    struct HeapNode* temp = *x;
+    *x = *y;
+    *y = temp;
+}
+
+void heapify(struct HeapNode **heap, int i, int size) {
+    int smallest = i;
+    int left = 2 * i + 1;
+    int right = 2 * i + 2;
+
+    if (left < size && heap[left]->val < heap[smallest]->val) {
+        smallest = left;
+    }
+    if (right < size && heap[right]->val < heap[smallest]->val) {
+        smallest = right;
+    }
+    if (smallest != i) {
+        swap(&heap[i], &heap[smallest]);
+        heapify(heap, smallest, size);
+    }
+}
+
+struct ListNode* mergeKLists(struct ListNode** lists, int listsSize) {
+    if (listsSize == 0) return NULL;
+
+    // Initialize a min heap
+    struct HeapNode** heap = (struct HeapNode**)malloc(listsSize * sizeof(struct HeapNode*));
+    int heapSize = 0;
+    for (int i = 0; i < listsSize; i++) {
+        if (lists[i] != NULL) {
+            struct HeapNode* hNode = (struct HeapNode*)malloc(sizeof(struct HeapNode));
+            hNode->val = lists[i]->val;
+            hNode->node = lists[i];
+            heap[heapSize++] = hNode;
+        }
+    }
+
+    // Build the heap
+    for (int i = (heapSize - 1) / 2; i >= 0; i--) {
+        heapify(heap, i, heapSize);
+    }
+
+    struct ListNode* head = NULL, *tail = NULL;
+
+    // Process the heap
+    while (heapSize > 0) {
+        struct HeapNode* root = heap[0];
+        if (!head) {
+            head = tail = root->node;
+        } else {
+            tail->next = root->node;
+            tail = tail->next;
+        }
+
+        // Move to the next node of the extracted list
+        if (root->node->next) {
+            root->node = root->node->next;
+            root->val = root->node->val;
+        } else {
+            // Replace root with last element and reduce heap size
+            heap[0] = heap[heapSize - 1];
+            heapSize--;
+        }
+
+        // Heapify the root again
+        heapify(heap, 0, heapSize);
+    }
+
+    free(heap);
+    return head;
+}
+```
+
+**Explanation:**
+
+The provided code is a solution for merging k sorted linked lists into one sorted linked list using a priority queue (implemented as a min-heap). The code consists of a HeapNode struct, a swap function, a heapify function, and a mergeKLists function.
+
+The HeapNode struct is used to store a value and a pointer to a node in a linked list. The value is used as the key for the min-heap.
+
+The swap function is a helper function that swaps two HeapNode pointers. It's used in the heapify function to swap nodes in the heap.
+
+The heapify function is used to maintain the heap property of the min-heap. It takes a heap, an index i, and the size of the heap as input. The function ensures that the subtree rooted at index i is a min-heap. If the node at index i is not the smallest among its children, the function swaps it with its smallest child and recursively heapifies the affected subtree.
+
+The mergeKLists function takes an array of sorted linked lists (lists) and the size of the array (listsSize) as input and merges all the lists into one sorted list. If listsSize is 0, the function returns NULL. Otherwise, the function initializes a min-heap with the first node from each list. The function then enters a while loop that continues until the heap is empty. Inside the loop, the function extracts the root of the heap (which is the smallest node), adds it to the merged list, and replaces it with the next node from the same list. If the list is exhausted, the function replaces the root with the last node in the heap and reduces the heap size. After replacing the root, the function heapifies the root to maintain the heap property.
+
+Finally, the function frees the heap and returns the head of the merged list.
+
+**Complexity Analysis:**
+
+**Time Complexity:**
+
+The time complexity of this priority queue implementation is O(N log K), where N is the total number of nodes across all linked lists and K is the number of linked lists. This is because each insertion into and deletion from a binary heap takes log K time and we do this for all N nodes.
+
+**Space Complexity:**
+
+The space complexity is O(K), where K is the number of linked lists. This is because at any point in time, the maximum size of the priority queue (heap) is K (it holds at most one node from each of the K lists).
