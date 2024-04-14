@@ -1,5 +1,19 @@
 # CS 5008 Mock Interview
 
+**Contents**
+1. [Array Manipulation and Two Pointers](#array-manipulation-and-two-pointers)
+    1. [LeetCode _53_ Maximum Subarray](#1-leetcode-53-maximum-subarray)
+    2. [LeetCode _11_ Container with the Most Water](#2-leetcode-11-container-with-the-most-water)
+    3. [LeetCode _1338_ Reduce Array Size to Half](#3-leetcode-1338-reduce-array-size-to-half)
+    4. [LeetCode _912_ Sort an Array](#4-leetcode-912-sort-an-array)
+
+2. [Linked List Manipulations](#linked-list-manipulations)
+    1. [LeetCode _147_ Insertion Sort List](#5-leetcode-147-insertion-sort-list)
+    2. [LeetCode _82_ Remove Duplicates from Sorted List II](#6-leetcode-82-remove-duplicates-from-sorted-list-ii)
+    3. [LeetCode _148_ Sort List](#7-leetcode-148-sort-list)
+    4. [LeetCode _109_ Convert Sorted List to Binary Search Tree](#8-leetcode-109-convert-sorted-list-to-binary-search-tree)
+
+
 The 12 problems are categorized into 4 groups based on recommendations from GPT: 
 
 > This categorization helps group problems by the nature of their solution in terms of data structures (like arrays, linked lists, and binary search trees) and algorithms (like sorting, merging, dynamic programming). Each category brings together problems that require similar thinking or strategies, which can be particularly useful for study and review.
@@ -708,16 +722,156 @@ struct ListNode* deleteDuplicates(struct ListNode* head) {
     return dummy.next;
 }
 ```
+### Edge Cases
+1. List with all duplicates:
+    
+    The function should correctly handle a list where all the nodes have the same value. In this case, the function should return NULL as all nodes are duplicates.
+
+2. List with no duplicates:
+
+    The function should return the same list if it contains no duplicates.
 
 ## 7. LeetCode _148_ Sort List
 Medium: Implementing a merge sort on a linked list; higher complexity due to the requirement for O(n logn) time complexity with constant space.
 
 https://leetcode.com/problems/sort-list/
 
+### Solution 1: Merge Sort
+```
+struct ListNode* merge(struct ListNode* left, struct ListNode* right) {
+    struct ListNode *temp = (struct ListNode *)malloc(sizeof(struct ListNode));
+    struct ListNode *cur = temp;
+    while (left != NULL && right != NULL) {
+        if (left->val < right->val) {
+            cur->next = left;
+            left = left->next;
+        } else {
+            cur->next = right;
+            right = right->next;
+        }
+        cur = cur->next;
+    }
+    cur->next = left != NULL ? left : right;
+    return temp->next;
+}
+
+struct ListNode* sortList(struct ListNode* head) {
+    if (head == NULL || head->next == NULL) {
+        return head;
+    }
+    struct ListNode *slow = head;
+    struct ListNode *fast = head->next;
+    while (fast != NULL && fast->next != NULL) {
+        slow = slow->next;
+        fast = fast->next->next;
+    }
+    struct ListNode *right = sortList(slow->next);
+    slow->next = NULL;
+    struct ListNode *left = sortList(head);
+    return merge(left, right);
+}
+```
+
+**Explanation:**
+
+This code is implementing a sorting algorithm known as Merge Sort on a linked list. Merge Sort is a divide-and-conquer algorithm that works by dividing the unsorted list into n sublists, each containing one element (a list of one element is considered sorted), and then repeatedly merging sublists to produce new sorted sublists until there is only one sublist remaining.
+
+The `merge` function takes two sorted linked lists (`left` and `right`) and merges them into one sorted list. It creates a new node `dummy` to serve as the head of the sorted list. It then enters a loop that continues until either `left` or `right` becomes `NULL`. Inside the loop, it compares the values of the nodes pointed to by `left` and `right`, and adds the node with the smaller value to the sorted list. It then moves the pointer (`left` or `right`) forward. After the loop, it adds the remaining nodes from `left` or `right` (whichever is not `NULL`) to the sorted list. Finally, it returns the sorted list.
+
+The `sortList` function sorts a linked list using the Merge Sort algorithm. If the list is empty or contains only one node, it simply returns the list as it is already sorted. Otherwise, it uses the slow-and-fast pointer technique to find the middle of the list. It then recursively sorts the two halves of the list, and merges them into one sorted list using the `merge` function.
+
+**Complexity Analysis:**
+
+**Time Complexity:**
+
+The time complexity of this implementation is O(n log n), where n is the number of nodes in the linked list. This is because the sortList function is a divide-and-conquer algorithm that splits the list into two halves, recursively sorts each half, and then merges the two sorted halves back together. Each of these steps takes O(n) time, and since the list is being repeatedly halved, there are log n levels of recursion.
+
+**Space Complexity:**
+
+The space complexity of this implementation is O(log n), where n is the number of nodes in the linked list. This is because of the space required for the recursion stack in the sortList function. Since the list is being repeatedly halved, there are log n levels of recursion, so the maximum depth of the recursion stack is log n. Each level of recursion requires a constant amount of space, so the total space complexity is O(log n).
+
 ## 8. LeetCode _109_ Convert Sorted List to Binary Search Tree
 Medium: Involves extra steps and understanding of depth-first search algorithms to convert the list to a balanced BST.
 
 https://leetcode.com/problems/convert-sorted-list-to-binary-search-tree/
+
+### Solution 1: Recursion (Divide and Conquer)
+```
+struct ListNode* findMiddle(struct ListNode* head) {
+    struct ListNode* slow = head;
+    struct ListNode* fast = head;
+    struct ListNode* prev = NULL;
+
+    while (fast != NULL && fast->next != NULL) {
+        prev = slow;
+        slow = slow->next;
+        fast = fast->next->next;
+    }
+
+    if (prev != NULL) {
+        prev->next = NULL;  // Split the list
+    }
+
+    return slow;
+}
+
+// Function to convert sorted linked list to a height balanced BST
+struct TreeNode* sortedListToBST(struct ListNode* head) {
+    if (head == NULL) {
+        return NULL;
+    }
+    if (head->next == NULL) {
+        struct TreeNode* node = (struct TreeNode*)malloc(sizeof(struct TreeNode));
+        node->val = head->val;
+        node->left = NULL;
+        node->right = NULL;
+        return node;
+    }
+
+    struct ListNode* mid = findMiddle(head);
+    struct TreeNode* root = (struct TreeNode*)malloc(sizeof(struct TreeNode));
+    root->val = mid->val;
+    root->left = sortedListToBST(head);
+    root->right = sortedListToBST(mid->next);
+
+    return root;
+}
+```
+
+**Explanation:**
+
+The provided code is a C implementation for converting a sorted linked list into a height-balanced binary search tree (BST).
+
+The findMiddle function is used to find the middle node of a linked list. It uses the slow and fast pointer technique, where the slow pointer moves one step at a time and the fast pointer moves two steps at a time. By the time the fast pointer reaches the end of the list, the slow pointer will be at the middle. The function also keeps track of the previous node of the slow pointer so that it can split the list into two halves at the middle. If the list has an even number of nodes, the function returns the second of the two middle nodes.
+
+The sortedListToBST function is the main function that converts a sorted linked list into a height-balanced BST. If the list is empty (i.e., the head is NULL), it returns NULL. If the list contains only one node, it creates a new tree node with the same value and returns it. Otherwise, it finds the middle node of the list, creates a new tree node with the same value, and recursively converts the two halves of the list into left and right subtrees. The function then returns the root of the BST.
+
+This approach ensures that the BST is height-balanced because at each recursive step, it chooses the middle node of the list to be the root of the subtree, ensuring that the number of nodes in the left and right subtrees differ by at most one.
+
+**Divide and Conquer Approach:**
+
+This implementation uses a divide and conquer approach.
+
+The sortedListToBST function works by dividing the problem of converting a sorted linked list into a height-balanced BST into smaller subproblems, solving each subproblem independently, and combining the results.
+
+The division is done by finding the middle node of the list using the findMiddle function. The list is then split into two halves at the middle node. Each half of the list is a smaller subproblem that is solved independently by making a recursive call to sortedListToBST.
+
+The results of the subproblems are combined by creating a new tree node for the middle node and making it the root of a subtree. The left and right subtrees are the results of the recursive calls for the two halves of the list.
+
+This divide and conquer approach ensures that the BST is height-balanced, because at each recursive step, the middle node of the list is chosen to be the root of the subtree, ensuring that the number of nodes in the left and right subtrees differ by at most one.
+
+**Complexity Analysis:**
+
+**Time Complexity:**
+
+The time complexity of this implementation is O(n log n), where n is the number of nodes in the linked list. This is because the sortedListToBST function is a divide-and-conquer algorithm that splits the list into two halves, recursively converts each half into a BST, and then combines the two BSTs into one. Each of these steps takes O(n) time, and since the list is being repeatedly halved, there are log n levels of recursion.
+
+**Space Complexity:**
+
+The space complexity of this implementation is O(log n), where n is the number of nodes in the linked list. This is because of the space required for the recursion stack in the sortedListToBST function. Since the list is being repeatedly halved, there are log n levels of recursion, so the maximum depth of the recursion stack is log n. Each level of recursion requires a constant amount of space, so the total space complexity is O(log n).
+
+**Note:** If the space used for the output BST is considered, the space complexity would be O(n), as a node in the BST is created for each node in the linked list.
+
 
 # Binary Search Tree Operations
 
