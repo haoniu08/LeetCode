@@ -463,10 +463,251 @@ Medium: Straightforward application of insertion sort to a linked list.
 
 https://leetcode.com/problems/insertion-sort-list/
 
+> Given the head of a singly linked list, sort the list using insertion sort, and return the sorted list's head. 
+>
+>The steps of the insertion sort algorithm:
+>
+>1. Insertion sort iterates, consuming one input element each repetition and growing a sorted output list.
+>2. At each iteration, insertion sort removes one element from the input data, finds the location it belongs within the sorted list and inserts it there.
+>3. It repeats until no input elements remain.
+
+### Solution 1: Insertion Sort
+```
+/**
+ * Definition for singly-linked list.
+ * struct ListNode {
+ *     int val;
+ *     struct ListNode *next;
+ * };
+ */
+
+struct ListNode* insertionSortList(struct ListNode* head) {
+    // If the list is empty or has only one element, return the list
+    if (!head || !head->next) {
+        return head;
+    }
+
+    // Create a temporary node to store the sorted list
+    struct ListNode* temp = (struct ListNode*)malloc(sizeof(struct ListNode));
+    temp->next = head;
+    struct ListNode* current = head->next;
+    struct ListNode* prev = head;
+
+    while (current) {
+        if (prev->val <= current->val) {
+            prev = current;
+            current = current->next;
+        } else {
+            struct ListNode* prevTemp = temp;
+            struct ListNode* currentTemp = temp->next;
+
+            while (current->val > currentTemp->val) {
+                prevTemp = currentTemp;
+                currentTemp = currentTemp->next;
+            }
+
+            prev->next = current->next;
+            current->next = currentTemp;
+            prevTemp->next = current;
+            current = prev->next;
+        }
+    }
+
+    struct ListNode* newHead = temp->next;
+    free(temp);
+    return newHead;
+}
+```
+
+**Explanation:**
+
+The function `insertionSortList` sorts a singly-linked list using the insertion sort algorithm. 
+
+It takes a pointer to the head of the list as an argument. If the list is empty or contains only one node, the function simply returns the head of the list, as it is already sorted.
+
+If the list contains more than one node, the function creates a temporary node `temp` and sets its `next` pointer to the head of the list. The `current` and `prev` pointers are initialized to point to the second node and the head of the list, respectively.
+
+The function then enters a loop that continues until `current` becomes `NULL`. Inside the loop, if the value of the node pointed to by `prev` is less than or equal to the value of the node pointed to by `current`, the function moves the `prev` and `current` pointers one step forward in the list.
+
+If the value of the node pointed to by `prev` is greater than the value of the node pointed to by `current`, the function enters another loop to find the correct position to insert the `current` node in the already sorted part of the list. This is done by initializing two pointers `prevTemp` and `currentTemp` to `temp` and `temp->next`, respectively, and moving them forward until `current->val` is no longer greater than `currentTemp->val`.
+
+Once the correct position is found, the `current` node is removed from its current position and inserted at the correct position in the sorted part of the list. The `current` pointer is then updated to point to the next node in the unsorted part of the list.
+
+After the loop ends, the function sets `newHead` to `temp->next`, which is the head of the sorted list. The temporary node `temp` is then freed, and the function returns `newHead`, which is the head of the sorted list.
+
+**Complexity Analysis:**
+
+**Time Complexity:**
+
+The time complexity of the insertion sort algorithm is O(n^2), where n is the number of nodes in the linked list. This is because in the worst-case scenario, for each node in the list, we may have to traverse all the previous nodes to find its correct position in the sorted part of the list. This gives us a total of 1 + 2 + 3 + ... + n = n*(n+1)/2 comparisons, which simplifies to O(n^2).
+
+**Space Complexity:**
+
+The space complexity of the algorithm is O(1), which means it uses constant extra space. This is because the sorting is done in-place, i.e., no additional data structures are used that grow with the input size. The only extra space used is a few variables for pointers, which does not change with the size of the input list.
+
+### Solution 2: Insertion Sort with encapsulation
+```
+struct ListNode* insertSorted(struct ListNode* head, struct ListNode* nodeToInsert) {
+    if (head == NULL || head->val >= nodeToInsert->val) {
+        nodeToInsert->next = head;
+        return nodeToInsert;
+    }
+
+    struct ListNode* current = head;
+    while (current->next != NULL && current->next->val < nodeToInsert->val) {
+        current = current->next;
+    }
+
+    nodeToInsert->next = current->next;
+    current->next = nodeToInsert;
+    return head;
+}
+
+// Function to perform insertion sort on the linked list
+struct ListNode* insertionSortList(struct ListNode* head) {
+    struct ListNode* sorted = NULL;
+    struct ListNode* current = head;
+    struct ListNode* next = NULL;
+
+    while (current != NULL) {
+        next = current->next; // Store the next item to be processed before rearranging
+
+        // Insert current in sorted linked list
+        sorted = insertSorted(sorted, current);
+
+        // Move to next node
+        current = next;
+    }
+
+    return sorted;
+}
+```
+
+### Edge Cases
+1. Empty List:
+    
+    The function should handle an empty list (i.e., when the input head is NULL). The expected output for an empty list is also NULL.
+
+2. Single Element List: 
+    
+    A list with only one node should simply return the node itself without any modifications. This tests whether the function can handle minimal input without unnecessary operations.
+
+3. List with Two Elements:
+    - Already Sorted: This checks if the algorithm correctly identifies that no changes are needed.
+    - Not Sorted: It checks if the algorithm can swap two nodes properly.
+
+4. All Elements the Same: A list where all elements have the same value should not be altered by the sort, as they are already in a trivially sorted order. This can help verify if the algorithm is needlessly rearranging nodes that are equal.
+
+5. Sorted List: Inputting a list that is already sorted (e.g., 1 → 2 → 3 → 4) ensures the algorithm doesn't perform unnecessary swaps or operations, which can impact performance.
+
+6. Reverse Sorted List: This is a critical case for insertion sort, as it represents the worst-case scenario (e.g., 4 → 3 → 2 → 1). The algorithm should be able to handle this efficiently within its complexity constraints, turning the list into 1 → 2 → 3 → 4.
+
+7. List with Negative and Positive Numbers: A list containing both negative and positive numbers (e.g., -1 → 3 → -2 → 5 → 0) tests the algorithm's ability to handle a range of values and correctly sort them in ascending order.
+
+8. List with Large Size: Although more of a performance test than an edge case, running the algorithm on a list with a large number of nodes can provide insight into its efficiency and practical runtime behavior.
+
+
 ## 6. LeetCode _82_ Remove Duplicates from Sorted List II
 Medium: Requires careful manipulation of linked list pointers. Remove all nodes that have duplicate values, leaving only distinct values from the original list.
 
 https://leetcode.com/problems/remove-duplicates-from-sorted-list-ii/
+
+### Solution 1
+```
+struct ListNode* deleteDuplicates(struct ListNode* head) {
+    if (!head || !head->next) {
+        return head;
+    }
+
+    struct ListNode* temp = (struct ListNode*)malloc(sizeof(struct ListNode));
+    temp->next = head;
+    struct ListNode* prev = temp;
+    struct ListNode* current = head;
+
+    while (current) {
+        while (current->next && current->val == current->next->val) {
+            current = current->next;
+        }
+
+        if (prev->next == current) {
+            prev = current;
+        } else {
+            prev->next = current->next;
+        }
+
+        current = current->next;
+    }
+
+    return temp->next;
+}
+```
+
+**Explanation:**
+
+The function `deleteDuplicates` removes all duplicates from a sorted linked list. 
+
+It takes a pointer to the head of the list as an argument. If the list is empty or contains only one node, the function simply returns the head of the list, as there are no duplicates to remove.
+
+If the list contains more than one node, the function creates a temporary node `temp` and sets its `next` pointer to the head of the list. The `current` and `prev` pointers are initialized to point to the head of the list and `temp`, respectively.
+
+The function then enters a loop that continues until `current` becomes `NULL`. Inside the loop, if `current` and its next node have the same value (indicating a duplicate), `current` is moved forward until it points to the last node of the duplicates.
+
+Then, the function checks if `prev->next` is equal to `current`. If they are equal, it means that `current` did not move in the inner while loop, indicating that `current` is not a duplicate. In this case, `prev` is moved forward to `current`.
+
+If `prev->next` is not equal to `current`, it means that `current` moved in the inner while loop, indicating that `current` is a duplicate. In this case, `prev->next` is set to `current->next`, effectively skipping over the duplicates and removing them from the list.
+
+Finally, `current` is moved forward to `current->next`, and the loop continues until `current` becomes `NULL`.
+
+After the loop ends, the function returns `temp->next`, which is the head of the list with all duplicates removed.
+
+
+**Complexity Analysis:**
+
+**Time Complexity:**
+
+The time complexity of this function is O(n), where n is the number of nodes in the linked list. This is because the function traverses the list once, visiting each node exactly once. Even though there are nested while loops, the inner while loop only runs when there are consecutive nodes with the same value, and these nodes are skipped in the outer while loop. Therefore, each node is visited only once, resulting in a linear time complexity.
+
+**Space Complexity:**
+
+The space complexity of the function is O(1), which means it uses constant extra space. This is because the function does not use any additional data structures that grow with the size of the input list. The only extra space used is a few variables for pointers, which does not change with the size of the input list.
+
+### Solution 2
+```
+struct ListNode* deleteDuplicates(struct ListNode* head) {
+    if (!head || !head->next) {
+        return head;
+    }
+
+    // Create a sentinel node
+    struct ListNode dummy;
+    dummy.val = 0;
+    dummy.next = head;
+
+    // Predecessor is the last node before the sublist of duplicates
+    struct ListNode* pred = &dummy;
+
+    while (head != NULL) {
+        // If it's a beginning of duplicates sublist
+        // skip all duplicates
+        if (head->next != NULL && head->val == head->next->val) {
+            // Move to the end of duplicates sublist
+            while (head->next != NULL && head->val == head->next->val) {
+                head = head->next;
+            }
+            // Skip all duplicates
+            pred->next = head->next;
+        } else {
+            // Otherwise, move predecessor
+            pred = pred->next;
+        }
+
+        // Move forward
+        head = head->next;
+    }
+    
+    return dummy.next;
+}
+```
 
 ## 7. LeetCode _148_ Sort List
 Medium: Implementing a merge sort on a linked list; higher complexity due to the requirement for O(n logn) time complexity with constant space.
