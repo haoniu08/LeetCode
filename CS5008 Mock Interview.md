@@ -2,25 +2,28 @@
 
 **Contents**
 1. [Array Manipulation and Two Pointers](#array-manipulation-and-two-pointers)
-    1. [LeetCode _53_ Maximum Subarray](#1-leetcode-53-maximum-subarray)
-    2. [LeetCode _11_ Container with the Most Water](#2-leetcode-11-container-with-the-most-water)
-    3. [LeetCode _1338_ Reduce Array Size to Half](#3-leetcode-1338-reduce-array-size-to-half)
-    4. [LeetCode _912_ Sort an Array](#4-leetcode-912-sort-an-array)
+    1. [LeetCode _53_ Maximum Subarray](#1-leetcode-53-maximum-subarray) - [link](https://leetcode.com/problems/maximum-subarray/)
+    
+    2. [LeetCode _11_ Container with the Most Water](#2-leetcode-11-container-with-the-most-water) - [link](https://leetcode.com/problems/container-with-most-water/)
+        
+    3. [LeetCode _1338_ Reduce Array Size to Half](#3-leetcode-1338-reduce-array-size-to-half) - [link](https://leetcode.com/problems/reduce-array-size-to-the-half)
+        
+    4. [LeetCode _912_ Sort an Array](#4-leetcode-912-sort-an-array) - [link](https://leetcode.com/problems/sort-an-array/)
+        
 
 2. [Linked List Manipulations](#linked-list-manipulations)
-    1. [LeetCode _147_ Insertion Sort List](#5-leetcode-147-insertion-sort-list)
-    2. [LeetCode _82_ Remove Duplicates from Sorted List II](#6-leetcode-82-remove-duplicates-from-sorted-list-ii)
-    3. [LeetCode _148_ Sort List](#7-leetcode-148-sort-list)
-    4. [LeetCode _109_ Convert Sorted List to Binary Search Tree](#8-leetcode-109-convert-sorted-list-to-binary-search-tree)
+    1. [LeetCode _147_ Insertion Sort List](#5-leetcode-147-insertion-sort-list) - [link](https://leetcode.com/problems/insertion-sort-list/)
+    2. [LeetCode _82_ Remove Duplicates from Sorted List II](#6-leetcode-82-remove-duplicates-from-sorted-list-ii) - [link](https://leetcode.com/problems/remove-duplicates-from-sorted-list-ii/)
+    3. [LeetCode _148_ Sort List](#7-leetcode-148-sort-list) - [link](https://leetcode.com/problems/sort-list/)
+    4. [LeetCode _109_ Convert Sorted List to Binary Search Tree](#8-leetcode-109-convert-sorted-list-to-binary-search-tree) - [link](https://leetcode.com/problems/convert-sorted-list-to-binary-search-tree/)
 
 3. [Binary Search Tree Operations](#binary-search-tree-operations)
-    1. [LeetCode _98_ Validate Binary Search Tree](#9-leetcode-98-validate-binary-search-tree)
-    2. [LeetCode _230_ Kth Smallest Element in a BST](#10-leetcode-230-kth-smallest-element-in-a-bst)
+    1. [LeetCode _98_ Validate Binary Search Tree](#9-leetcode-98-validate-binary-search-tree) - [link](https://leetcode.com/problems/validate-binary-search-tree/)
+    2. [LeetCode _230_ Kth Smallest Element in a BST](#10-leetcode-230-kth-smallest-element-in-a-bst) - [link](https://leetcode.com/problems/kth-smallest-element-in-a-bst/)
 
 4. [Merge Operations and External Sorting](#merge-operations-and-external-sorting)
-    1. [LeetCode _2181_ Merge Nodes in Between Zeros](#11-leetcode-2181-merge-nodes-in-between-zeros)
-    2. [LeetCode _23_ Merge k Sorted Lists](#12-leetcode-23-merge-k-sorted-lists)
-
+    1. [LeetCode _2181_ Merge Nodes in Between Zeros](#11-leetcode-2181-merge-nodes-in-between-zeros) - [link](https://leetcode.com/problems/merge-nodes-in-between-zeros/)
+    2. [LeetCode _23_ Merge k Sorted Lists](#12-leetcode-23-merge-k-sorted-lists) - [link](https://leetcode.com/problems/merge-k-sorted-lists/)
 
 
 The 12 problems are categorized into 4 groups based on recommendations from GPT: 
@@ -225,7 +228,7 @@ int maxArea(int* height, int heightSize) {
 ## 3. LeetCode _1338_ Reduce Array Size to Half
 Requires array manipulation and hash mapping to determine the minimum set of numbers that need to be removed to reduce the array size by half.
 
-https://leetcode.com/problems/reduce-array-size-to-the-half/description/
+https://leetcode.com/problems/reduce-array-size-to-the-half
 
 ### Solution 1: Frequency Counting and Sorting
 ```
@@ -1516,3 +1519,33 @@ The time complexity of this priority queue implementation is O(N log K), where N
 **Space Complexity:**
 
 The space complexity is O(K), where K is the number of linked lists. This is because at any point in time, the maximum size of the priority queue (heap) is K (it holds at most one node from each of the K lists).
+
+### Edge Cases
+
+1. Empty List of Lists: 
+    
+    The input array lists is empty, i.e., listsSize == 0. Your function should return NULL in this case, as there are no lists to merge.
+
+2. Lists Containing NULLs: 
+
+    Some or all of the lists in the lists array could be NULL. Your function should effectively skip over these NULL lists and still merge the non-NULL lists correctly.
+
+3. Single List: 
+
+    The lists array contains only one list. The function should simply return that list as there is nothing to merge it with.
+
+4. Lists of Varying Lengths: 
+
+    The lists within the lists array might have significantly different lengths. Your implementation should be efficient even when the size disparity between lists is large.
+
+5. All Elements the Same: 
+
+    All the lists might contain the same elements or the resulting merged list might have repeated elements. Ensure that your solution can handle duplicates properly.
+
+6. Large Values or Lists: 
+
+    The lists might contain very large values or might be very long. It’s important to ensure that the solution efficiently handles large data without performance degradation.
+
+7. Single Element Lists: 
+
+    Some lists might contain only one element. These should be merged correctly with other single-element lists or longer lists.
