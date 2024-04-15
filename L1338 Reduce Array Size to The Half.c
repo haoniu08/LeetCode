@@ -21,6 +21,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+// Solution 1
 int compare(const void *a, const void *b) {
     return *(int *)b - *(int *)a;
 }
@@ -62,4 +63,43 @@ int minSetSize(int* arr, int arrSize) {
     free(freqSorted);
     
     return numElements;
+}
+
+// Solution 2
+int cmp(const void *a, const void *b) {
+    return (*(int*)b - *(int*)a);
+}
+
+int minSetSize(int* arr, int arrSize){
+    int count[100001] = {0};
+    int freq[arrSize + 1];
+    int freqSize = 0;
+    
+    // Count the frequency of each number
+    for (int i = 0; i < arrSize; i++) {
+        count[arr[i]]++;
+    }
+    
+    // Add the frequencies to the freq array
+    for (int i = 0; i < 100001; i++) {
+        if (count[i] > 0) {
+            freq[freqSize++] = count[i];
+        }
+    }
+    
+    // Sort the freq array in descending order
+    qsort(freq, freqSize, sizeof(int), cmp);
+    
+    // Remove the largest frequencies until the total count is at least half the size of the array
+    int total = 0;
+    int res = 0;
+    for (int i = 0; i < freqSize; i++) {
+        total += freq[i];
+        res++;
+        if (total >= arrSize / 2) {
+            break;
+        }
+    }
+    
+    return res;
 }

@@ -3,10 +3,16 @@
 **Contents**
 1. [Array Manipulation and Two Pointers](#array-manipulation-and-two-pointers)
     1. [LeetCode _53_ Maximum Subarray](#1-leetcode-53-maximum-subarray) - [link](https://leetcode.com/problems/maximum-subarray/)
+        
+        1st 23:00 14/04 
     
     2. [LeetCode _11_ Container with the Most Water](#2-leetcode-11-container-with-the-most-water) - [link](https://leetcode.com/problems/container-with-most-water/)
+
+        1st 23:13 14/04
         
     3. [LeetCode _1338_ Reduce Array Size to Half](#3-leetcode-1338-reduce-array-size-to-half) - [link](https://leetcode.com/problems/reduce-array-size-to-the-half)
+    
+        1st 00:49 15/04
         
     4. [LeetCode _912_ Sort an Array](#4-leetcode-912-sort-an-array) - [link](https://leetcode.com/problems/sort-an-array/)
         
@@ -280,11 +286,11 @@ int minSetSize(int* arr, int arrSize) {
 
 This C code is a solution to the problem "Reduce Array Size to The Half" (LeetCode 1338). The goal of the problem is to find the minimum number of elements that need to be removed from an array such that at least half of the integers in the array are removed.
 
-The function minSetSize takes an array and its size as input. It returns the minimum number of unique elements that need to be removed to achieve the goal.
+The function `minSetSize` takes an array and its size as input. It returns the minimum number of unique elements that need to be removed to achieve the goal.
 
-The function compare is a comparator function used by the qsort function to sort an array in descending order. It takes two generic pointers as arguments, casts them to integer pointers, and subtracts the value pointed to by a from the value pointed to by b.
+The function `compare` is a comparator function used by the `qsort` function to sort an array in descending order. It takes two generic pointers as arguments, casts them to integer pointers, and subtracts the value pointed to by `a` from the value pointed to by `b`.
 
-In minSetSize, the first loop finds the maximum value in the array. This is used to create a frequency array freq of size maxVal + 1, where freq[i] is the number of occurrences of i in the array.
+In `minSetSize`, the first loop finds the maximum value in the array. This is used to create a frequency array freq of size maxVal + 1, where freq[i] is the number of occurrences of i in the array.
 
 The second loop populates the frequency array by incrementing freq[arr[i]] for each i from 0 to arrSize - 1.
 
@@ -319,6 +325,90 @@ The space complexity of the solution is O(n) because of the additional arrays we
 2. The sorted frequency array has a size equal to the number of unique elements in the input array. In the worst case, all elements are unique, so this array also has a size of n.
 
 So, the overall space complexity is O(n) + O(n), which simplifies to O(n).
+
+
+### Solution 2
+```
+int cmp(const void *a, const void *b) {
+    return (*(int*)b - *(int*)a);
+}
+
+int minSetSize(int* arr, int arrSize){
+    int count[100001] = {0};
+    int freq[arrSize + 1];
+    int freqSize = 0;
+    
+    // Count the frequency of each number
+    for (int i = 0; i < arrSize; i++) {
+        count[arr[i]]++;
+    }
+    
+    // Add the frequencies to the freq array
+    for (int i = 0; i < 100001; i++) {
+        if (count[i] > 0) {
+            freq[freqSize++] = count[i];
+        }
+    }
+    
+    // Sort the freq array in descending order
+    qsort(freq, freqSize, sizeof(int), cmp);
+    
+    // Remove the largest frequencies until the total count is at least half the size of the array
+    int total = 0;
+    int res = 0;
+    for (int i = 0; i < freqSize; i++) {
+        total += freq[i];
+        res++;
+        if (total >= arrSize / 2) {
+            break;
+        }
+    }
+    
+    return res;
+}
+```
+
+**Explanation:**
+
+cmp & qsort: The cmp function is a comparator function used by the qsort function to sort an array in descending order. It takes two generic pointers as arguments, casts them to integer pointers, and subtracts the value pointed to by b from the value pointed to by a. This results in sorting the array in descending order.
+
+The cmp function is designed to compare two elements (in this case, integers). It's used by qsort to determine the order in which elements should appear after sorting.
+
+ - Parameters
+    a and b are pointers to the elements being compared. The type const void* means these pointers are generic, allowing qsort to work with any data type.
+- Return Value
+    cmp returns an integer that affects the sorting:
+    - Negative: If the result of (*(int*)b - *(int*)a) is negative, it means the value pointed to by b is less than that pointed to by a. Since you're subtracting a from b, a negative result implies a is greater than b.
+    - Zero: If the result is zero, it means both elements are equal.
+    - Positive: A positive result implies that a is less than b.
+- Effect in Sorting
+    - By returning (*(int*)b - *(int*)a), you ensure the array is sorted in descending order. This is because when a is larger than b, a positive number is returned, making qsort place a before b, which is the reverse of the usual ascending order.
+
+- Usage in Your Code
+    In your specific implementation, the cmp function is used to sort the freq array, which stores the frequencies of elements from the original array. Sorting freq in descending order is crucial for the problem's goal, which is to reduce the array size to the half by removing as few elements with the highest frequencies as possible. By sorting frequencies in descending order, you can start removing elements from the array beginning with the most frequent, achieving the goal more efficiently.
+
+1. Frequency Counting:
+    - The code initializes an array count of size 100001 (assuming the problem constraints define numbers in the range [1, 100000]) to store the frequency of each integer in the input array arr.
+    - It iterates over the input array arr, using the value of each element as an index to increment the corresponding entry in count.
+2. Building the Frequency Array:
+    - It initializes an array freq to hold the frequencies of each distinct element observed in arr.
+    - It then scans the count array and for each non-zero frequency, it adds that frequency to freq.
+3. Sorting:
+    - The array freq is sorted in descending order using qsort with a comparator function cmp. This function sorts numbers based on their values in descending order (*(int*)b - *(int*)a), which ensures that larger frequencies come first.
+4. Determining the Result:
+    - The sorted freq array is then processed to find the smallest set of numbers that, when removed, will result in removing at least half of the total elements in arr.
+    - It initializes total to keep a running total of elements removed and res to count how many distinct numbers are needed.
+    - It iterates through the sorted frequencies, adding each frequency to total and incrementing res until total reaches or exceeds half of arrSize.
+
+**Complexity Analysis:**
+
+**Time Complexity:**
+
+The time complexity of this implementation is O(n log n), where n is the size of the input array. This is because the function first iterates over the array to count the frequency of each number, which takes O(n) time. Then, it sorts the frequency array, which takes O(n log n) time. Finally, it iterates over the sorted frequency array to find the minimum number of sets that need to be removed, which takes O(n) time. Therefore, the overall time complexity is dominated by the sorting operation, making it O(n log n).
+
+**Space Complexity:**
+
+The space complexity of this implementation is O(n), where n is the size of the input array. This is because the function uses a count array of fixed size 100001 and a frequency array of size equal to the input array size plus one to store the frequencies of the numbers. Therefore, the space complexity is linear in the size of the input array.
 
 
 ## 4. LeetCode _912_ Sort an Array 
