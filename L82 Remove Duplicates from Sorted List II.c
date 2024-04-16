@@ -27,57 +27,39 @@ struct ListNode* deleteDuplicates(struct ListNode* head) {
     struct ListNode* temp = (struct ListNode*)malloc(sizeof(struct ListNode));
     temp->next = head;
     struct ListNode* prev = temp;
-    struct ListNode* current = head;
+    // struct ListNode* head = head;
 
-    while (current) {
-        while (current->next && current->val == current->next->val) {
-            current = current->next;
+    while (head) {
+        while (head->next && head->val == head->next->val) {
+            head = head->next;
         }
 
-        if (prev->next == current) {
-            prev = current;
+        if (prev->next == head) {
+            prev = head;
         } else {
-            prev->next = current->next;
+            prev->next = head->next;
         }
 
-        current = current->next;
+        head = head->next;
     }
 
     return temp->next;
 }
 
-// Solution 2
+// Solution 2: Recursive
 struct ListNode* deleteDuplicates(struct ListNode* head) {
-    if (!head || !head->next) {
+    if (head == NULL || head->next == NULL) {
         return head;
     }
-
-    // Create a sentinel node
-    struct ListNode dummy;
-    dummy.val = 0;
-    dummy.next = head;
-
-    // Predecessor is the last node before the sublist of duplicates
-    struct ListNode* pred = &dummy;
-
-    while (head != NULL) {
-        // If it's a beginning of duplicates sublist
-        // skip all duplicates
-        if (head->next != NULL && head->val == head->next->val) {
-            // Move to the end of duplicates sublist
-            while (head->next != NULL && head->val == head->next->val) {
-                head = head->next;
-            }
-            // Skip all duplicates
-            pred->next = head->next;
-        } else {
-            // Otherwise, move predecessor
-            pred = pred->next;
+    
+    if (head->val == head->next->val) {
+        while (head->next != NULL && head->val == head->next->val) {
+            head = head->next;
         }
-
-        // Move forward
-        head = head->next;
+        return deleteDuplicates(head->next);
+    } else {
+        head->next = deleteDuplicates(head->next);
     }
     
-    return dummy.next;
+    return head;
 }

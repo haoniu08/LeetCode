@@ -24,7 +24,11 @@
 
         1st 18:47 15/04
     2. [LeetCode _82_ Remove Duplicates from Sorted List II](#6-leetcode-82-remove-duplicates-from-sorted-list-ii) - [link](https://leetcode.com/problems/remove-duplicates-from-sorted-list-ii/)
+
+        1st 22:34 15/04
     3. [LeetCode _148_ Sort List](#7-leetcode-148-sort-list) - [link](https://leetcode.com/problems/sort-list/)
+
+        1st 00:03 16/04
     4. [LeetCode _109_ Convert Sorted List to Binary Search Tree](#8-leetcode-109-convert-sorted-list-to-binary-search-tree) - [link](https://leetcode.com/problems/convert-sorted-list-to-binary-search-tree/)
 
 3. [Binary Search Tree Operations](#binary-search-tree-operations)
@@ -766,20 +770,20 @@ struct ListNode* deleteDuplicates(struct ListNode* head) {
     struct ListNode* temp = (struct ListNode*)malloc(sizeof(struct ListNode));
     temp->next = head;
     struct ListNode* prev = temp;
-    struct ListNode* current = head;
+    // struct ListNode* head = head;
 
-    while (current) {
-        while (current->next && current->val == current->next->val) {
-            current = current->next;
+    while (head) {
+        while (head->next && head->val == head->next->val) {
+            head = head->next;
         }
 
-        if (prev->next == current) {
-            prev = current;
+        if (prev->next == head) {
+            prev = head;
         } else {
-            prev->next = current->next;
+            prev->next = head->next;
         }
 
-        current = current->next;
+        head = head->next;
     }
 
     return temp->next;
@@ -788,22 +792,33 @@ struct ListNode* deleteDuplicates(struct ListNode* head) {
 
 **Explanation:**
 
-The function `deleteDuplicates` removes all duplicates from a sorted linked list. 
+The provided code contains two solutions for a function named `deleteDuplicates` that removes all duplicates from a sorted linked list. The function takes as input a pointer to the head of the list and returns a pointer to the head of the list after duplicates have been removed.
 
-It takes a pointer to the head of the list as an argument. If the list is empty or contains only one node, the function simply returns the head of the list, as there are no duplicates to remove.
+1. The function begins by checking if the list is empty or contains only one node (`if (!head || !head->next)`). If either condition is true, it returns the list as is, since a list with zero or one node cannot contain duplicates.
 
-If the list contains more than one node, the function creates a temporary node `temp` and sets its `next` pointer to the head of the list. The `current` and `prev` pointers are initialized to point to the head of the list and `temp`, respectively.
+2. Next, the function creates a new node (`temp`) and sets its `next` pointer to the head of the list. This `temp` node acts as a dummy head node, a common technique used in linked list problems to simplify edge cases. The `prev` pointer is set to this `temp` node. 
 
-The function then enters a loop that continues until `current` becomes `NULL`. Inside the loop, if `current` and its next node have the same value (indicating a duplicate), `current` is moved forward until it points to the last node of the duplicates.
+    The temp node is a dummy node that is used to simplify the handling of edge cases in the linked list, particularly when the head node might be removed due to being a duplicate. By setting temp->next to head, we are essentially placing the temp node before the head of the list.
 
-Then, the function checks if `prev->next` is equal to `current`. If they are equal, it means that `current` did not move in the inner while loop, indicating that `current` is not a duplicate. In this case, `prev` is moved forward to `current`.
+    The prev pointer is used to keep track of the node preceding the current node (head) in the list. Initially, this is the temp node, so prev is set to temp.
 
-If `prev->next` is not equal to `current`, it means that `current` moved in the inner while loop, indicating that `current` is a duplicate. In this case, `prev->next` is set to `current->next`, effectively skipping over the duplicates and removing them from the list.
+    As we traverse the list, prev will always point to the node before head. This is useful when we find duplicates and want to remove them: we can simply adjust the next pointer of prev to skip over the duplicates. Since prev is always one step behind head, it allows us to easily modify the links to exclude the duplicate nodes.
 
-Finally, `current` is moved forward to `current->next`, and the loop continues until `current` becomes `NULL`.
+3. The function then enters a loop that continues as long as there are nodes left in the list (`while (head)`). Inside this loop, it enters a nested loop that skips over any consecutive nodes with the same value (`while (head->next && head->val == head->next->val)`). This is where duplicates are identified.
 
-After the loop ends, the function returns `temp->next`, which is the head of the list with all duplicates removed.
+4. After the nested loop, the function checks if `prev->next` is equal to `head`. If they are equal, it means that `head` did not move in the nested loop, so the current node is unique and `prev` is moved to `head`. If they are not equal, it means that `head` did move in the nested loop, so there were duplicates of the current node. In this case, `prev->next` is set to `head->next`, effectively skipping over all the duplicates.
 
+    The condition prev->next == head is used to check if the head pointer has moved during the inner loop that checks for duplicates. If prev->next is still equal to head after that loop, it means head hasn't moved, indicating that no duplicates of the current node were found.
+
+    In this case, we move prev to head (prev = head) because we're done processing the current node and we're moving to the next node in the next iteration of the outer loop.
+
+    If prev->next is not equal to head, it means head has moved during the inner loop, indicating that there were duplicates of the current node. In this case, we want to remove these duplicates from the list. We do this by setting prev->next to head->next, which effectively skips over the duplicates. This works because head has moved to the node after the duplicates, so head->next is the node after the duplicates. By setting prev->next to head->next, we're adjusting the links in the list to exclude the duplicates.
+
+    After this, head is moved to the next node (head = head->next) and the process repeats for the next node.
+
+5. Finally, `head` is moved to the next node (`head = head->next`) and the loop continues with the next node.
+
+6. After the loop, the function returns `temp->next`, which is the head of the list with all duplicates removed. The `temp` node was a dummy node, so `temp->next` is the real head of the list.
 
 **Complexity Analysis:**
 
