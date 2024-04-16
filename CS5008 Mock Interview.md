@@ -33,7 +33,11 @@
 
 3. [Binary Search Tree Operations](#binary-search-tree-operations)
     1. [LeetCode _98_ Validate Binary Search Tree](#9-leetcode-98-validate-binary-search-tree) - [link](https://leetcode.com/problems/validate-binary-search-tree/)
+
+        1st 10:30 16/04
     2. [LeetCode _230_ Kth Smallest Element in a BST](#10-leetcode-230-kth-smallest-element-in-a-bst) - [link](https://leetcode.com/problems/kth-smallest-element-in-a-bst/)
+
+        1st 11:25 16/04
 
 4. [Merge Operations and External Sorting](#merge-operations-and-external-sorting)
     1. [LeetCode _2181_ Merge Nodes in Between Zeros](#11-leetcode-2181-merge-nodes-in-between-zeros) - [link](https://leetcode.com/problems/merge-nodes-in-between-zeros/)
@@ -1192,6 +1196,24 @@ If the counter is equal to k, the function updates result with the value of the 
 If the counter is not equal to k, the function traverses the right subtree by calling inorder(root->right, k, counter, result).
 
 The kthSmallest function is the main function that finds the kth smallest element in the BST. It initializes counter and result to 0, and calls inorder with the root of the tree. After inorder returns, result contains the kth smallest element, which is then returned by kthSmallest.
+
+- inOrder function 
+
+    The line of code void inorder(struct TreeNode* root, int k, int* counter, int* result) is the declaration of a function named inorder. This function is designed to perform an in-order traversal on a binary search tree (BST) and find the kth smallest element in it.
+
+    The function takes four parameters:
+
+    struct TreeNode* root: This is a pointer to the root node of the BST. The traversal starts from this node.
+
+    int k: This is the position of the smallest element that we want to find in the BST. For example, if k is 1, we want to find the smallest element; if k is 2, we want to find the second smallest element, and so on.
+
+    int* counter: This is a pointer to an integer that keeps track of the number of nodes that have been visited during the traversal. It's used to determine when we've reached the kth smallest element. When the number of visited nodes equals k, the current node's value is the kth smallest element in the BST.
+
+    int* result: This is a pointer to an integer where the function will store the value of the kth smallest element once it's found.
+
+    The function doesn't return a value; instead, it stores the result in the integer pointed to by result.
+
+    The inorder function visits all nodes in the BST in in-order sequence (left subtree -> root -> right subtree). This sequence is always sorted in ascending order for a BST, so by counting the visited nodes, the function can find the kth smallest element.
 
 **Complexity Analysis:**
 
