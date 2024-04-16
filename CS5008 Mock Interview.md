@@ -15,10 +15,14 @@
         1st 00:49 15/04
         
     4. [LeetCode _912_ Sort an Array](#4-leetcode-912-sort-an-array) - [link](https://leetcode.com/problems/sort-an-array/)
+
+        1st 11:35 15/04
         
 
 2. [Linked List Manipulations](#linked-list-manipulations)
     1. [LeetCode _147_ Insertion Sort List](#5-leetcode-147-insertion-sort-list) - [link](https://leetcode.com/problems/insertion-sort-list/)
+
+        1st 18:47 15/04
     2. [LeetCode _82_ Remove Duplicates from Sorted List II](#6-leetcode-82-remove-duplicates-from-sorted-list-ii) - [link](https://leetcode.com/problems/remove-duplicates-from-sorted-list-ii/)
     3. [LeetCode _148_ Sort List](#7-leetcode-148-sort-list) - [link](https://leetcode.com/problems/sort-list/)
     4. [LeetCode _109_ Convert Sorted List to Binary Search Tree](#8-leetcode-109-convert-sorted-list-to-binary-search-tree) - [link](https://leetcode.com/problems/convert-sorted-list-to-binary-search-tree/)
@@ -698,6 +702,30 @@ struct ListNode* insertionSortList(struct ListNode* head) {
     return sorted;
 }
 ```
+
+**Explanation:**
+
+The provided code is an implementation of the insertion sort algorithm on a singly linked list in C. It consists of two functions: insertSorted and insertionSortList.
+
+The insertSorted function is a helper function that inserts a node (nodeToInsert) into the correct position in a sorted linked list (head). It takes two parameters: a pointer to the head of the sorted linked list and a pointer to the node to be inserted.
+
+The function first checks if the list is empty (head == NULL) or if the value of the node to be inserted is less than or equal to the value of the head node (head->val >= nodeToInsert->val). If either condition is true, it inserts the node at the beginning of the list and returns it as the new head.
+
+If neither condition is true, it iterates through the list until it finds a node whose value is greater than or equal to the value of the node to be inserted, or until it reaches the end of the list. It then inserts the node before this node (or at the end of the list if no such node was found) and returns the head of the list.
+
+The insertionSortList function performs the insertion sort on the linked list. It initializes a new list (sorted) to store the sorted nodes, and iterates through the original list (head), removing each node and inserting it into the correct position in the sorted list using the insertSorted function.
+
+It uses a next pointer to store the next node to be processed before rearranging the links, as the current->next link is modified during the insertion process. After all nodes have been processed, it returns the head of the sorted list.
+
+**Complexity Analysis:**
+
+**Time Complexity:**
+
+The time complexity of the insertion sort algorithm on a linked list is O(n^2), where n is the number of nodes in the list. This is because in the worst-case scenario, for each node in the list, the algorithm may need to traverse all the previously sorted nodes to find the correct position for the current node.
+
+**Space Complexity:**
+
+The space complexity of this implementation is O(1), which means it uses constant extra space. This is because the algorithm sorts the nodes in place and does not use any additional data structures that scale with the size of the input. The extra space used for the current and next pointers does not change with the size of the list, so it is constant.
 
 ### Edge Cases
 1. Empty List:
