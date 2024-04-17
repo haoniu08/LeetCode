@@ -31,6 +31,8 @@
         1st 00:03 16/04
     4. [LeetCode _109_ Convert Sorted List to Binary Search Tree](#8-leetcode-109-convert-sorted-list-to-binary-search-tree) - [link](https://leetcode.com/problems/convert-sorted-list-to-binary-search-tree/)
 
+        1st 14:20 16/04
+
 3. [Binary Search Tree Operations](#binary-search-tree-operations)
     1. [LeetCode _98_ Validate Binary Search Tree](#9-leetcode-98-validate-binary-search-tree) - [link](https://leetcode.com/problems/validate-binary-search-tree/)
 
@@ -41,7 +43,11 @@
 
 4. [Merge Operations and External Sorting](#merge-operations-and-external-sorting)
     1. [LeetCode _2181_ Merge Nodes in Between Zeros](#11-leetcode-2181-merge-nodes-in-between-zeros) - [link](https://leetcode.com/problems/merge-nodes-in-between-zeros/)
+
+        1st 15:19 16/04
     2. [LeetCode _23_ Merge k Sorted Lists](#12-leetcode-23-merge-k-sorted-lists) - [link](https://leetcode.com/problems/merge-k-sorted-lists/)
+
+        1st 16:59 16/04
 
 
 The 12 problems are categorized into 4 groups based on recommendations from GPT: 
@@ -1338,48 +1344,36 @@ https://leetcode.com/problems/merge-nodes-in-between-zeros/
 ### Solution 1: Two Pointers
 ```
 struct ListNode* mergeNodes(struct ListNode* head) {
-    if (head == NULL) return NULL;
-
-    struct ListNode temp;
-    struct ListNode* tail = &temp;
-    tail->next = NULL;
-    
-    struct ListNode* start = head->next;
-    struct ListNode* end = start;
-    int sum = 0;
-    while (end != NULL) {
-        if (end->val != 0) {
-            sum += end->val;
-        } else if (sum > 0) {
-            struct ListNode* newNode = (struct ListNode*)malloc(sizeof(struct ListNode));
-            newNode->val = sum;
-            newNode->next = NULL;
-            tail->next = newNode;
-            tail = newNode;
-            sum = 0;
+    struct ListNode* prev = head, *curr = head->next;
+ 
+    while (curr && curr->next) {
+        if (curr->next->val != 0) {
+            curr->next->val += curr->val;
+            curr = curr->next;
+        } else {
+            prev->next = curr;
+            prev = curr;
+            curr = curr->next;
         }
-        end = end->next;
     }
-
-    return temp.next;
+    prev->next = NULL;
+    return head->next;
 }
 ```
 
 **Explanation:**
 
-The function mergeNodes takes a linked list as input and returns a new linked list where sequences of non-zero nodes in the input list are merged into single nodes in the output list. The value of each merged node is the sum of the values of the original nodes.
+The function starts by initializing two pointers, prev and curr, to point to the head of the list and the second node in the list, respectively.
 
-The function starts by checking if the input list is empty. If it is, the function returns NULL.
+The function then enters a while loop that continues as long as curr and curr->next are not NULL. This loop traverses the list, checking the value of each node.
 
-Next, the function creates a temporary node temp and a pointer tail that points to temp. This temporary node is used to avoid special case handling for the head of the result list. The tail pointer is used to add new nodes to the end of the list.
+Inside the loop, if the value of the next node (curr->next->val) is not zero, the function adds the value of the current node (curr->val) to the value of the next node (curr->next->val). It then moves the curr pointer to the next node.
 
-The function then creates two pointers, start and end, that both point to the second node in the input list (the first node after the initial zero). The start pointer is used to keep track of the start of the current sequence of non-zero nodes, and the end pointer is used to iterate through the list.
+If the value of the next node is zero, the function sets the next pointer of the prev node to curr, effectively skipping over any nodes between prev and curr. It then updates prev to point to curr and moves curr to the next node.
 
-The function also initializes a variable sum to 0. This variable is used to accumulate the values of the nodes in the current sequence of non-zero nodes.
+After the loop, the function sets the next pointer of the prev node to NULL, effectively removing any remaining nodes after prev from the list.
 
-The function then enters a while loop that continues until end is NULL, i.e., until the end of the list is reached. Inside the loop, if the value of the current node is not zero, it is added to sum. If the value of the current node is zero and sum is greater than zero, a new node is created with sum as its value, and this new node is added to the end of the list. The tail pointer is then moved to the new node, and sum is reset to 0 for the next sequence of non-zero nodes.
-
-Finally, after the loop, the function returns the head of the newly formed list, which is the node after temp.
+Finally, the function returns head->next, which is the new head of the modified list. This is because the original head of the list is always a zero node due to the way the prev and curr pointers are initialized, and this zero node is not included in the final list.
 
 **Complexity Analysis:**
 

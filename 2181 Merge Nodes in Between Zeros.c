@@ -65,31 +65,52 @@ struct ListNode* mergeNodes(struct ListNode* head) {
 
 // Solution 2: Two pointers
 struct ListNode* mergeNodes(struct ListNode* head) {
-    if (head == NULL) return NULL;
-
-    struct ListNode temp; // temp node to avoid special case handling for the head of the result list
-    struct ListNode* tail = &temp; // This will be used to add new nodes
-    tail->next = NULL;
+    // Creating a temp node that helps in manipulating the head easily.
+    struct ListNode* temp = (struct ListNode*) malloc(sizeof(struct ListNode));
+    temp->next = head;
     
-    struct ListNode* start = head->next; // 'start' points to the first node after the initial zero
-    struct ListNode* end = start; // 'end' will be used to sum values until the next zero
-
-    int sum = 0; // To accumulate values between zeros
-    while (end != NULL) {
-        if (end->val != 0) {
-            // Sum the values between zeros
-            sum += end->val;
-        } else if (sum > 0) {
-            // When a zero is encountered and there is a non-zero sum, create a new node with this sum
-            struct ListNode* newNode = (struct ListNode*)malloc(sizeof(struct ListNode));
-            newNode->val = sum;
-            newNode->next = NULL;
-            tail->next = newNode; // Link the new node to the list
-            tail = newNode; // Move the tail to the new node
-            sum = 0; // Reset sum for the next segment
+    // Pointers for traversal and building the new list.
+    struct ListNode* prev = temp;
+    struct ListNode* curr = head->next;  // Start from the first node after the initial zero.
+    
+    int sum = 0;  // To accumulate values between zeros.
+    while (curr != NULL) {
+        if (curr->val == 0) {
+            // We've reached the end of a segment.
+            prev->next = (struct ListNode*) malloc(sizeof(struct ListNode));  // Create a new node.
+            prev->next->val = sum;  // Assign the sum to this node.
+            prev = prev->next;  // Move the 'prev' pointer to this new node.
+            sum = 0;  // Reset sum for the next segment.
+        } else {
+            // Accumulate values in 'sum'.
+            sum += curr->val;
         }
-        end = end->next; // Move the 'end' pointer to the next node
+        curr = curr->next;  // Move to the next node.
     }
+    
+    // Close the last node.
+    prev->next = NULL;
+    
+    // The original head node was a temp 0 and needs to be freed to avoid memory leaks.
+    struct ListNode* result = temp->next;
+    
+    return result;  // Return the new modified list, starting from the first real node.
+}
 
-    return temp.next; // Return the head of the newly formed list
+// Solution 3: Two pointers
+struct ListNode* mergeNodes(struct ListNode* head) {
+    struct ListNode* prev = head, *curr = head->next;
+ 
+    while (curr && curr->next) {
+        if (curr->next->val != 0) {
+            curr->next->val += curr->val;
+            curr = curr->next;
+        } else {
+            prev->next = curr;
+            prev = curr;
+            curr = curr->next;
+        }
+    }
+    prev->next = NULL;
+    return head->next;
 }
