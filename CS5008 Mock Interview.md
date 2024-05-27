@@ -25,29 +25,29 @@
         1st 18:47 15/04
     2. [LeetCode _82_ Remove Duplicates from Sorted List II](#6-leetcode-82-remove-duplicates-from-sorted-list-ii) - [link](https://leetcode.com/problems/remove-duplicates-from-sorted-list-ii/)
 
-        1st 22:34 15/04
+        1st 22:34 15/04 <br> 2nd 09:28 17/04
     3. [LeetCode _148_ Sort List](#7-leetcode-148-sort-list) - [link](https://leetcode.com/problems/sort-list/)
 
-        1st 00:03 16/04
+        1st 00:03 16/04 <br> 2nd 23:30 16/04
     4. [LeetCode _109_ Convert Sorted List to Binary Search Tree](#8-leetcode-109-convert-sorted-list-to-binary-search-tree) - [link](https://leetcode.com/problems/convert-sorted-list-to-binary-search-tree/)
 
-        1st 14:20 16/04
+        1st 14:20 16/04 <br> 2nd 23:16 16/04
 
 3. [Binary Search Tree Operations](#binary-search-tree-operations)
     1. [LeetCode _98_ Validate Binary Search Tree](#9-leetcode-98-validate-binary-search-tree) - [link](https://leetcode.com/problems/validate-binary-search-tree/)
 
-        1st 10:30 16/04
+        1st 10:30 16/04 <br> 2nd 22:36 16/04
     2. [LeetCode _230_ Kth Smallest Element in a BST](#10-leetcode-230-kth-smallest-element-in-a-bst) - [link](https://leetcode.com/problems/kth-smallest-element-in-a-bst/)
 
-        1st 11:25 16/04
+        1st 11:25 16/04 <br> 2nd 22:28 16/04
 
 4. [Merge Operations and External Sorting](#merge-operations-and-external-sorting)
     1. [LeetCode _2181_ Merge Nodes in Between Zeros](#11-leetcode-2181-merge-nodes-in-between-zeros) - [link](https://leetcode.com/problems/merge-nodes-in-between-zeros/)
 
-        1st 15:19 16/04
+        1st 15:19 16/04 <br> 2nd 22:04 16/04
     2. [LeetCode _23_ Merge k Sorted Lists](#12-leetcode-23-merge-k-sorted-lists) - [link](https://leetcode.com/problems/merge-k-sorted-lists/)
 
-        1st 16:59 16/04
+        1st 16:59 16/04 <br> 2nd 21:49 16/04
 
 
 The 12 problems are categorized into 4 groups based on recommendations from GPT: 
