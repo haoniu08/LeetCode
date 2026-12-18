@@ -1,4 +1,6 @@
 """
+DEC-16-2026
+
 You are given an integer array nums.
 A subarray is arithmetic if the difference between consecutive elements in the subarray is constant.
 You can replace at most one element in nums with any integer. Then, you select an arithmetic subarray from nums.
