@@ -73,11 +73,11 @@ def subarray_ranges_n_1st_try(nums: list[int]) -> int:
     n = len(nums)
     res = 0
 
-    left = right = n // 2
-    if n % 2 == 0:
-        right += 1
-    cur_max = max(-math.inf, nums[left], nums[right]) 
-    cur_min = min(math.inf, nums[left], nums[right]) 
+    # left = right = n // 2
+    # if n % 2 == 0:
+    #     right += 1
+    # cur_max = max(-math.inf, nums[left], nums[right]) 
+    # cur_min = min(math.inf, nums[left], nums[right]) 
     steps = 0
     while left > -1 and right < n:
         cur_max = max(cur_max, nums[left], nums[right]) 
@@ -90,3 +90,29 @@ def subarray_ranges_n_1st_try(nums: list[int]) -> int:
         steps += 1
     
     return res
+
+
+def subarray_ranges_ans(nums: list[int]) -> int:
+    n = len(nums)
+
+    def get_contribution(is_max: bool) -> int:
+        stack = []
+        total = 0
+        for right in range(n + 1):
+            while stack and (
+                right == n
+                or (is_max and nums[stack[-1]] < nums[right])
+                or (not is_max and nums[stack[-1]] > nums[right])
+            ):
+                mid = stack.pop()
+                left = stack[-1] if stack else -1
+                left_count = mid - left
+                right_count = right - mid
+                total += nums[mid] * left_count * right_count
+            if right < n:
+                stack.append(right)
+        return total
+    max_sum = get_contribution(is_max=True)
+    min_sum = get_contribution(is_max=False)
+
+    return max_sum - min_sum
