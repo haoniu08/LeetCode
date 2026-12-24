@@ -62,3 +62,17 @@ def appealSum(self, s: str) -> int:
         last[ch] = i
     
     return ans
+
+
+def appealSum(self, s: str) -> int:
+    """
+    贡献法 - 灵神
+    """
+    last = {}
+    n = len(s)
+    ans = 0
+    for i, ch in enumerate(s):
+        ans += (i - last.get(ch, -1)) * (n - i)
+        last[ch] = i
+    
+    return ans
