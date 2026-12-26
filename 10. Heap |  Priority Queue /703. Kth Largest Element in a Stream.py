@@ -41,6 +41,7 @@ Constraints:
 -104 <= val <= 104
 At most 104 calls will be made to add.
 """
+# jls_extract_var
 
 import heapq
 from heapq import heappush, heappop
@@ -55,4 +56,18 @@ class KthLargest:
     # def add(self, num: int) -> int:
     #     heappush(self.nums, num)
     #     for i in range(self.k):
+
+
+    def __init__(self, k: int, nums: list[int]):
+        self.k = k
+        self.stream = []
+        for num in nums:
+            self.add(num)
+
+    def add(self, val: int) -> int:
+        if len(self.stream) < self.k or val > self.stream[0]:
+            heappush(self.stream, val)
+            if len(self.stream) > self.k:
+                heappop(self.stream)
+        return self.stream[0]
             
