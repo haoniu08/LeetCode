@@ -29,3 +29,20 @@ from collections import Counter
 node_edges = Counter()      # not = Counter
 print(node_edges)
 
+
+def find_center(self, edges: list[list[int]]) -> int:
+    node_edges = Counter()
+    center = max_edges = 0
+    for u, v in edges:
+        node_edges[u] += 1
+        if node_edges[u] == len(edges):
+            return u
+        node_edges[v] += 1
+        if node_edges[v] == len(edges):
+            return v
+
+def find_center_optimal(self, edges: list[list[int]]) -> int:
+    first_edge = edges[0]
+    second_edge = edges[1]
+
+    return first_edge[0] if first_edge[0] in second_edge else first_edge[1]
